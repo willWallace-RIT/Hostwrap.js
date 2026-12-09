@@ -38,7 +38,9 @@ Adding hostwrap.js to Existing Code
 <script src="./app.js"></script>
 ```
  * Bind or inspect execution through the exposed HostWrap / createHostWrap interface in your local environment, using breakpoints and the burger scope drawer to inspect local variables, globals, and trapped runtime errors.
-Workspace & Controls Overview
+
+# Workspace & Controls Overview
+
 | Control / Area | Purpose |
 |---|---|
 | Console Tab | View captured log, info, warn, and error output with line jumps and run REPL expressions. |
