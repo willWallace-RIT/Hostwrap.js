@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>HostWrap // Mobile JS Debugger & Localhost Inspector</title>
+  <style>
+    :root {
+      --bg-base: #0a0d14;
+      --bg-panel: #111623;
+      --bg-elevated: #182032;
+      --bg-hover: #212b42;
+      --border-subtle: #253047;
+      --border-strong: #344363;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-emerald: #10b981;
+      --accent-purple: #a855f7;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: #2c3852; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3e4e73; }
+
+    /* Utility Layout Classes */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 4px; }
+    .gap-1-5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .flex-1 { flex: 1; }
+    .min-w-0 { min-width: 0; }
+    .min-h-0 { min-height: 0; }
+    .shrink-0 { flex-shrink: 0; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .font-mono { font-family: var(--font-mono); }
+
+    /* Top Header */
+    .app-header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .header-top-row, .header-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill-source-embedded {
+      background: rgba(6, 182, 212, 0.14);
+      border-color: rgba(6, 182, 212, 0.4);
+      color: #67e8f9;
+    }
+
+    .pill-source-external {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    /* Buttons (Mobile touch-friendly >= 40px height) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:hover { background: var(--bg-hover); }
+    .btn:disabled { opacity: 0.4; pointer-events: none; }
+
+    .btn-primary {
+      background: var(--accent-emerald);
+      border-color: #059669;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #059669; }
+
+    .btn-resume {
+      background: var(--accent-amber);
+      border-color: #d97706;
+      color: #0b0e14;
+    }
+    .btn-resume:hover { background: #fbbf24; }
+
+    .btn-blue {
+      background: var(--accent-blue);
+      border-color: #2563eb;
+      color: #fff;
+    }
+    .btn-blue:hover { background: #2563eb; }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 0 9px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .burger-btn {
+      position: relative;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0;
+    }
+
+    .burger-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent-rose);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(244, 63, 94, 0.5);
+    }
+
+    /* Segmented View Tabs */
+    .tab-group {
+      display: flex;
+      background: var(--bg-base);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+
+    .view-tab {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .view-tab.active {
+      background: var(--accent-blue);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .tab-pill {
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    /* Paused Debugger Banner */
+    .paused-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.88); }
+    }
+    .pulse-amber {
+      background: var(--accent-amber);
+      animation: pulseDot 1.3s infinite ease-in-out;
+    }
+
+    /* Workspace Panes */
+    .workspace-main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      background: var(--bg-base);
+    }
+
+    .pane-border-right {
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .sub-toolbar {
+      background: rgba(17, 22, 35, 0.92);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    select.styled-select, input.styled-input {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-family: var(--font-sans);
+      outline: none;
+    }
+    select.styled-select:focus, input.styled-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    /* Console Output Stream */
+    .console-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      user-select: text;
+    }
+
+    .log-card {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(17, 22, 35, 0.78);
+      padding: 8px 10px;
+    }
+    .log-card.lvl-error {
+      background: rgba(136, 19, 55, 0.25);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+    .log-card.lvl-warn {
+      background: rgba(120, 53, 15, 0.24);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+    .log-card.lvl-info {
+      background: rgba(8, 51, 68, 0.26);
+      border-color: rgba(6, 182, 212, 0.35);
+      color: #cffafe;
+    }
+    .log-card.lvl-sys {
+      background: rgba(49, 46, 129, 0.24);
+      border-color: rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+    }
+    .log-card.lvl-repl-in {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: #1e293b;
+      color: #67e8f9;
+    }
+    .log-card.lvl-repl-out {
+      background: rgba(6, 78, 59, 0.22);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+    }
+
+    .log-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 10px;
+    }
+
+    .log-tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .log-jump-btn {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: #38bdf8;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .log-stack {
+      margin: 6px 0 0 0;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(244, 63, 94, 0.35);
+      font-size: 11px;
+      color: #fda4af;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    /* REPL Input Bar */
+    .repl-bar {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 10px;
+      flex-shrink: 0;
+    }
+
+    .repl-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 4px 6px 4px 10px;
+    }
+    .repl-box:focus-within { border-color: var(--accent-blue); }
+
+    .repl-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      min-height: 32px;
+      outline: none;
+    }
+
+    /* Synchronized Code Editor */
+    .editor-scroll {
+      position: relative;
+      flex: 1;
+      overflow: auto;
+      background: #0c1018;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 22px;
+    }
+
+    .editor-stage {
+      position: relative;
+      display: flex;
+      min-width: 100%;
+      min-height: 100%;
+    }
+
+    .editor-gutter {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+      width: 56px;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      padding: 12px 0 48px 0;
+      user-select: none;
+    }
+
+    .gutter-row {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 0 7px;
+      font-size: 11px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .gutter-row:hover { background: rgba(59, 130, 246, 0.14); color: var(--text-primary); }
+    .gutter-row.has-bp { color: #fda4af; font-weight: 700; }
+    .gutter-row.is-paused { background: rgba(245, 158, 11, 0.24); color: #fbbf24; }
+    .gutter-row.is-error { background: rgba(244, 63, 94, 0.26); color: #fb7185; }
+
+    .bp-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #334155;
+      flex-shrink: 0;
+    }
+    .gutter-row.has-bp .bp-dot {
+      background: var(--accent-rose);
+      border-color: #fecdd3;
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.8);
+    }
+
+    .code-layer-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      padding: 12px 0 48px 0;
+    }
+
+    .line-highlights {
+      position: absolute;
+      top: 12px;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hl-strip { height: 22px; width: 100%; }
+    .hl-strip.active-exec {
+      background: rgba(245, 158, 11, 0.18);
+      border-left: 3px solid var(--accent-amber);
+    }
+    .hl-strip.error-exec {
+      background: rgba(244, 63, 94, 0.22);
+      border-left: 3px solid var(--accent-rose);
+    }
+
+    .code-pre, .code-textarea {
+      margin: 0;
+      padding: 0 18px 0 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 22px;
+      tab-size: 2;
+      white-space: pre;
+      border: 0;
+      outline: none;
+      letter-spacing: 0;
+    }
+
+    .code-pre {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+      color: #e2e8f0;
+      min-height: 100%;
+    }
+
+    .code-textarea {
+      position: absolute;
+      top: 12px;
+      left: 0;
+      width: 100%;
+      height: calc(100% - 12px);
+      z-index: 3;
+      background: transparent;
+      color: transparent;
+      caret-color: #38bdf8;
+      resize: none;
+      overflow: hidden;
+    }
+    .code-textarea::selection { background: rgba(56, 189, 248, 0.28); }
+
+    /* Syntax Tokens */
+    .tok-kw { color: #c084fc; font-weight: 500; }
+    .tok-fn { color: #60a5fa; }
+    .tok-str { color: #34d399; }
+    .tok-num { color: #fbbf24; }
+    .tok-com { color: #64748b; font-style: italic; }
+    .tok-bi { color: #38bdf8; }
+    .tok-tag { color: #f472b6; }
+
+    /* Files & HTML Project Explorer Pane */
+    .files-pane-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .file-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: all 0.12s ease;
+    }
+    .file-item-btn:hover { background: var(--bg-elevated); }
+    .file-item-btn.selected {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.5);
+    }
+
+    .html-preview-frame {
+      width: 100%;
+      height: 190px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      background: #ffffff;
+      margin-top: 8px;
+    }
+
+    /* Slide-Over Burger Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 40;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; }
+
+    .burger-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 90vw;
+      max-width: 410px;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-subtle);
+      z-index: 50;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.6);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .burger-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(24, 32, 50, 0.7);
+      flex-shrink: 0;
+    }
+
+    .drawer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .acc-card {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    .acc-header {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(24, 32, 50, 0.55);
+      border: none;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .acc-body {
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .var-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(37, 48, 71, 0.5);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .var-row:last-child { border-bottom: none; }
+
+    /* Toast Notification (No alert() used anywhere) */
+    .toast-box {
+      position: fixed;
+      bottom: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Split View Support */
+    .desktop-only { display: none; }
+    @media (min-width: 820px) {
+      .desktop-only { display: inline-flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       1. EMBEDDED HOSTWRAP RUNTIME FACTORY (Zero-Dependency Fallback)
+       ===================================================================== -->
+  <script id="hostwrap-embedded-core">
+    (function (root) {
+      'use strict';
+
+      class EmbeddedHostWrapperError extends Error {
+        constructor(code, message, meta = {}) {
+          super(`[${code}] ${message}`);
+          this.name = 'HostWrapperError';
+          this.code = code;
+          this.meta = meta;
+        }
+      }
+
+      /**
+       * Factory for the HostWrap runtime library.
+       * Identical contract to the standalone exportable `hostwrap.js` file so
+       * external localhost overrides and the embedded fallback behave identically.
+       */
+      root.__HOSTWRAP_EMBEDDED__ = function createEmbeddedHostWrap(options = {}) {
+        const listeners = new Set();
+        const config = {
+          env: options.env || 'prod-edge-v2',
+          strictTrap: options.strictTrap !== undefined ? options.strictTrap : true,
+          source: options.source || 'embedded',
+          version: '3.1.0'
+        };
+
+        function emit(eventType, payload) {
+          listeners.forEach(fn => {
+            try { fn(eventType, payload); } catch (_) {}
+          });
+        }
+
+        const api = {
+          meta: {
+            version: config.version,
+            source: config.source,
+            loadedAt: new Date().toISOString()
+          },
+          HostWrapperError: EmbeddedHostWrapperError,
+          onEvent(fn) {
+            listeners.add(fn);
+            return () => listeners.delete(fn);
+          },
+          configure(next = {}) {
+            Object.assign(config, next);
+            emit('configure', { ...config });
+          },
+          getConfig() {
+            return { ...config };
+          },
+          log(...args) { emit('log', { level: 'log', args }); },
+          info(...args) { emit('log', { level: 'info', args }); },
+          warn(...args) { emit('log', { level: 'warn', args }); },
+          error(...args) { emit('log', { level: 'error', args }); },
+          inspect(label, scopeSnapshot = {}) {
+            emit('inspect', { label, scopeSnapshot });
+            return scopeSnapshot;
+          },
+          assert(condition, message, code = 'ERR_ASSERTION_FAILED') {
+            if (!condition) {
+              throw new EmbeddedHostWrapperError(code, message || 'HostWrapper assertion failed');
+            }
+            return true;
+          },
+          async guard(fn, fallbackValue = null) {
+            try {
+              return await fn();
+            } catch (err) {
+              emit('trapped_error', { error: err });
+              if (!config.strictTrap) throw err;
+              return fallbackValue;
+            }
+          },
+          /**
+           * Wraps any existing localhost function so calls, arguments, return values,
+           * and thrown errors flow automatically into the HostWrap inspector.
+           */
+          wrapFunction(fnName, fn) {
+            return function wrappedHostFn(...args) {
+              emit('call_enter', { fnName, args });
+              try {
+                const res = fn.apply(this, args);
+                if (res && typeof res.then === 'function') {
+                  return res.then(
+                    val => { emit('call_exit', { fnName, result: val }); return val; },
+                    err => { emit('trapped_error', { fnName, error: err }); throw err; }
+                  );
+                }
+                emit('call_exit', { fnName, result: res });
+                return res;
+              } catch (err) {
+                emit('trapped_error', { fnName, error: err });
+                throw err;
+              }
+            };
+          }
+        };
+
+        return api;
+      };
+    })(window);
+  </script>
+
+  <!-- =====================================================================
+       2. EXTERNAL-FIRST LIBRARY LOADER (Prioritizes ./hostwrap.js on localhost)
+       ===================================================================== -->
+  <script>
+    window.__HOSTWRAP_EXTERNAL_STATUS__ = 'probing';
+  </script>
+  <script
+    src="./hostwrap.js"
+    data-hostwrap-external="true"
+    onload="window.__HOSTWRAP_EXTERNAL_STATUS__ = 'loaded';"
+    onerror="window.__HOSTWRAP_EXTERNAL_STATUS__ = 'missing';"
+  ></script>
+  <script>
+    (function bootstrapHostWrapLibrary() {
+      const externalFactory =
+        window.__HOSTWRAP_EXTERNAL_STATUS__ === 'loaded' && typeof window.createHostWrap === 'function'
+          ? window.createHostWrap
+          : null;
+
+      if (externalFactory) {
+        window.HostWrap = externalFactory({ source: 'external (./hostwrap.js)' });
+      } else if (window.__HOSTWRAP_EXTERNAL_STATUS__ === 'loaded' && window.HostWrap && window.HostWrap.meta) {
+        window.HostWrap.meta.source = 'external (./hostwrap.js)';
+      } else {
+        window.HostWrap = window.__HOSTWRAP_EMBEDDED__({ source: 'embedded-fallback' });
+      }
+      // Alias for user scripts expecting HostWrapper
+      window.HostWrapper = window.HostWrap;
+      window.HostWrapperError = window.HostWrap.HostWrapperError;
+    })();
+  </script>
+
+  <!-- =====================================================================
+       3. TOP DEBUGGER HEADER & NAVIGATION BAR
+       ===================================================================== -->
+  <header class="app-header">
+    <div class="header-top-row">
+      <div class="brand-box">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" fill="none" stroke="#fff" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1-5">
+            <span class="brand-title">HostWrap</span>
+            <span id="libSourcePill" class="pill-badge pill-source-embedded" title="Active Runtime Library Source">EMBEDDED</span>
+          </div>
+          <div id="activeFileSubtitle" class="truncate" style="font-size: 11px; color: var(--text-secondary);">
+            sample: wrapper-audit.js
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1-5 shrink-0">
+        <div id="statusPill" class="pill-badge">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText">IDLE</span>
+        </div>
+
+        <button id="btnOpenBurger" class="btn burger-btn" aria-label="Open Scope & Runtime Inspector">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span id="burgerBadge" class="burger-badge hidden">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="header-bottom-row">
+      <!-- Execution Transport Controls -->
+      <div class="flex items-center gap-1-5">
+        <button id="btnRun" class="btn btn-primary" title="Run or Resume Script">
+          <svg width="13" height="13" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+          <span id="btnRunLabel">Run</span>
+        </button>
+
+        <button id="btnStep" class="btn" disabled title="Step Next Line" style="color: #fcd34d;">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7M19 5v14" />
+          </svg>
+          <span>Step</span>
+        </button>
+
+        <button id="btnReset" class="btn" title="Stop & Reset Runtime">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- View Switcher Tabs -->
+      <div class="tab-group" role="tablist">
+        <button id="tabConsole" class="view-tab active" data-view="console">
+          <span>Console</span>
+          <span id="errCountPill" class="tab-pill hidden" style="background: var(--accent-rose);">0</span>
+        </button>
+        <button id="tabCode" class="view-tab" data-view="code">
+          <span>Code</span>
+          <span id="linePill" class="tab-pill hidden" style="background: rgba(245,158,11,0.35); color: #fde68a;">L1</span>
+        </button>
+        <button id="tabFiles" class="view-tab" data-view="files">
+          <span>Files</span>
+          <span id="filesCountPill" class="tab-pill">3</span>
+        </button>
+        <button id="tabSplit" class="view-tab desktop-only" data-view="split">
+          <span>Split</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PAUSED DEBUGGER BANNER -->
+  <div id="pausedBanner" class="paused-banner hidden">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="status-dot pulse-amber shrink-0"></span>
+      <span id="pausedBannerText" class="font-mono truncate" style="color: #fde68a;">Paused at line 1</span>
+    </div>
+    <button id="btnQuickInspect" class="btn btn-sm" style="background: rgba(245,158,11,0.22); border-color: rgba(245,158,11,0.5); color: #fef3c7;">
+      Scopes
+    </button>
+  </div>
+
+  <!-- =====================================================================
+       4. MAIN MULTI-PANE WORKSPACE (CONSOLE | CODE | PROJECT FILES)
+       ===================================================================== -->
+  <main class="workspace-main">
+
+    <!-- PANE A: SIMULATED HOST CONSOLE & SCOPE REPL -->
+    <section id="paneConsole" class="pane pane-border-right">
+      <div class="sub-toolbar">
+        <div class="flex items-center gap-1-5 truncate font-mono" style="color: var(--text-secondary);">
+          <span style="color: var(--accent-cyan); font-weight: 700;">HOST://</span>
+          <span id="hostToolbarMeta" class="truncate">Trap:ON • 10ms</span>
+        </div>
+        <div class="flex items-center gap-1-5 shrink-0">
+          <select id="logFilterSelect" class="styled-select" aria-label="Filter logs">
+            <option value="all">All</option>
+            <option value="error">Errors</option>
+            <option value="warn">Warns</option>
+            <option value="log">Output</option>
+          </select>
+          <button id="btnClearLogs" class="btn btn-sm">Clear</button>
+        </div>
+      </div>
+
+      <div id="consoleStream" class="console-stream"></div>
+
+      <div class="repl-bar">
+        <div class="repl-box">
+          <span id="replPrompt" class="font-mono" style="color: var(--accent-cyan); font-weight: 700; font-size: 12px;">&gt;</span>
+          <input id="replInput" class="repl-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            placeholder="Eval JS in paused local/global scope..." />
+          <button id="btnReplPrev" class="btn btn-sm" title="Previous Command" style="padding: 0 7px;">↑</button>
+          <button id="btnReplRun" class="btn btn-blue btn-sm">Eval</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE B: INSTRUMENTED CODE EDITOR -->
+    <section id="paneCode" class="pane pane-border-right hidden">
+      <div class="sub-toolbar">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="editorFileLabel" class="font-mono truncate" style="font-weight: 700; color: #e2e8f0;">wrapper-audit.js</span>
+          <span id="editorOffsetBadge" class="pill-badge hidden" style="font-size: 9px;">HTML +L0</span>
+        </div>
+        <div class="flex items-center gap-1-5 shrink-0">
+          <button id="btnQuickLoadHtml" class="btn btn-sm" title="Load HTML or JS file">+ HTML/JS</button>
+          <button id="btnQuickLoadFolder" class="btn btn-sm" title="Load Local Project Folder">+ Folder</button>
+        </div>
+      </div>
+
+      <div id="editorScroll" class="editor-scroll">
+        <div class="editor-stage">
+          <div id="editorGutter" class="editor-gutter" aria-label="Line numbers and breakpoints"></div>
+          <div class="code-layer-wrap">
+            <div id="lineHighlights" class="line-highlights"></div>
+            <pre id="codePre" class="code-pre" aria-hidden="true"></pre>
+            <textarea id="codeTextarea" class="code-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE C: HTML & LOCAL FOLDER PROJECT INSPECTOR -->
+    <section id="paneFiles" class="pane hidden">
+      <div class="sub-toolbar">
+        <span style="font-weight: 700; color: #e2e8f0;">Project Workspace &amp; HTML Loader</span>
+        <span id="workspaceStatsLabel" class="font-mono" style="color: var(--accent-cyan);">3 built-in</span>
+      </div>
+
+      <div class="files-pane-body">
+        <!-- Upload / Folder Picker Card -->
+        <div class="card-box">
+          <div style="font-weight: 700; font-size: 13px; margin-bottom: 4px;">Load Local HTML or Project Folder</div>
+          <p style="margin: 0 0 10px 0; font-size: 12px; color: var(--text-secondary); line-height: 1.45;">
+            Pick an <code style="color: #67e8f9;">.html</code> file to extract its inline <code style="color: #67e8f9;">&lt;script&gt;</code> blocks (preserving original line numbers), or load a local project folder to resolve linked <code style="color: #67e8f9;">&lt;script src="..."&gt;</code> files automatically.
+          </p>
+
+          <div class="flex gap-2" style="flex-wrap: wrap;">
+            <label class="btn btn-blue flex-1" style="cursor: pointer;">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Load HTML / JS Files</span>
+              <input id="inputLoadFiles" type="file" accept=".html,.htm,.js,.mjs,.css,.json" multiple class="hidden" />
+            </label>
+
+            <label class="btn flex-1" style="cursor: pointer; border-color: rgba(6, 182, 212, 0.5); color: #67e8f9;">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+              </svg>
+              <span>Load Local Folder</span>
+              <input id="inputLoadFolder" type="file" webkitdirectory directory multiple class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Loaded HTML Document & DOM Sandbox Preview Card -->
+        <div id="htmlInspectorCard" class="card-box hidden">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div style="font-weight: 700; font-size: 13px; color: #f472b6;" id="loadedHtmlTitle">index.html</div>
+              <div style="font-size: 11px; color: var(--text-secondary);" id="loadedHtmlSummary">0 inline scripts • 0 linked scripts</div>
+            </div>
+            <div class="flex gap-1-5">
+              <button id="btnRunHtmlEntry" class="btn btn-primary btn-sm">Run HTML Scripts</button>
+              <button id="btnToggleHtmlDom" class="btn btn-sm">Toggle DOM</button>
+            </div>
+          </div>
+
+          <div id="htmlLinkedScriptsList" style="margin-top: 8px; font-size: 11px;"></div>
+          <iframe id="htmlSandboxFrame" class="html-preview-frame hidden" sandbox="allow-scripts allow-same-origin" title="Loaded HTML Sandbox Preview"></iframe>
+        </div>
+
+        <!-- Project File & Extracted Script Tree -->
+        <div class="card-box">
+          <div class="flex items-center justify-between">
+            <span style="font-weight: 700; font-size: 13px;">Executable Scripts &amp; Extracted Blocks</span>
+            <button id="btnRestoreSamples" class="btn btn-sm">Reset Samples</button>
+          </div>
+          <div id="projectFileList" style="margin-top: 6px;"></div>
+        </div>
+
+        <!-- Standalone Library Export Card -->
+        <div class="card-box">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div style="font-weight: 700; font-size: 13px;">Localhost Library: <code style="color: #6ee7b7;">hostwrap.js</code></div>
+              <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
+                Drop alongside your localhost HTML. This page auto-prioritizes <code style="color: #67e8f9;">./hostwrap.js</code> over its embedded copy.
+              </div>
+            </div>
+            <button id="btnExportLibFiles" class="btn btn-sm" style="border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7;">
+              Download .js
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       5. SLIDE-OVER BURGER DRAWER (SCOPES, LIBRARY PRIORITY, BREAKPOINTS)
+       ===================================================================== -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+
+  <aside id="burgerDrawer" class="burger-drawer" aria-label="Debugger Scope & Runtime Drawer">
+    <div class="drawer-header">
+      <div class="min-w-0">
+        <div style="font-weight: 700; font-size: 14px;">Scope &amp; Wrapper Inspector</div>
+        <div id="drawerSubtitle" class="font-mono truncate" style="font-size: 11px; color: var(--accent-cyan); margin-top: 2px;">
+          Frame: &lt;idle&gt;
+        </div>
+      </div>
+      <button id="btnCloseDrawer" class="btn btn-sm" aria-label="Close Drawer">✕</button>
+    </div>
+
+    <div class="drawer-scroll">
+
+      <!-- SECTION 1: LIBRARY PRIORITY & LOCALHOST EXPORT -->
+      <div class="acc-card">
+        <button class="acc-header" data-acc="accLibInfo">
+          <span class="flex items-center gap-2">
+            <span class="status-dot" style="background: var(--accent-emerald);"></span>
+            <span>Library Source &amp; Localhost Hook</span>
+          </span>
+          <span>▾</span>
+        </button>
+        <div id="accLibInfo" class="acc-body">
+          <div class="var-row">
+            <span style="color: var(--text-secondary);">Active Runtime:</span>
+            <span id="drawerLibSource" style="color: #67e8f9; font-weight: 700;">embedded-fallback</span>
+          </div>
+          <div class="var-row">
+            <span style="color: var(--text-secondary);">External Probe:</span>
+            <span id="drawerExternalProbe" style="color: var(--text-primary);">./hostwrap.js (missing)</span>
+          </div>
+          <div class="var-row">
+            <span style="color: var(--text-secondary);">Version:</span>
+            <span id="drawerLibVersion" style="color: #fbbf24;">3.1.0</span>
+          </div>
+          <div class="flex gap-2" style="margin-top: 10px;">
+            <button id="btnDrawerDownloadLib" class="btn btn-primary btn-sm flex-1">Download hostwrap.js</button>
+            <button id="btnDrawerCopySnippet" class="btn btn-sm flex-1">Copy &lt;script&gt; Tag</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: CALL STACK -->
+      <div class="acc-card">
+        <button class="acc-header" data-acc="accCallStack">
+          <span class="flex items-center gap-2">
+            <span class="status-dot" style="background: var(--accent-purple);"></span>
+            <span>Call Stack (<span id="stackCountLabel">0</span>)</span>
+          </span>
+          <span>▾</span>
+        </button>
+        <div id="accCallStack" class="acc-body font-mono" style="font-size: 11px;">
+          <div style="color: var(--text-muted);">Not paused. Hit a breakpoint or step to inspect frames.</div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: LOCAL SCOPE -->
+      <div class="acc-card">
+        <button class="acc-header" data-acc="accLocalScope">
+          <span class="flex items-center gap-2">
+            <span class="status-dot" style="background: var(--accent-amber);"></span>
+            <span>Local Scope (<span id="localCountLabel">0</span>)</span>
+          </span>
+          <span>▾</span>
+        </button>
+        <div id="accLocalScope" class="acc-body">
+          <div style="color: var(--text-muted); font-family: var(--font-mono); font-size: 11px;">No active local variables.</div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: GLOBAL SCOPE -->
+      <div class="acc-card">
+        <button class="acc-header" data-acc="accGlobalScope">
+          <span class="flex items-center gap-2">
+            <span class="status-dot" style="background: var(--accent-cyan);"></span>
+            <span>Global Scope (<span id="globalCountLabel">0</span>)</span>
+          </span>
+          <span>▾</span>
+        </button>
+        <div id="accGlobalScope" class="acc-body">
+          <div style="color: var(--text-muted); font-family: var(--font-mono); font-size: 11px;">No global bindings captured yet.</div>
+        </div>
+      </div>
+
+      <!-- SECTION 5: BREAKPOINTS -->
+      <div class="acc-card">
+        <button class="acc-header" data-acc="accBreakpoints">
+          <span class="flex items-center gap-2">
+            <span class="status-dot" style="background: var(--accent-rose);"></span>
+            <span>Breakpoints (<span id="bpCountLabel">0</span>)</span>
+          </span>
+          <span>▾</span>
+        </button>
+        <div id="accBreakpoints" class="acc-body"></div>
+      </div>
+
+      <!-- SECTION 6: WRAPPER SANDBOX SETTINGS -->
+      <div class="acc-card">
+        <button class="acc-header" data-acc="accSettings">
+          <span class="flex items-center gap-2">
+            <span class="status-dot" style="background: var(--accent-blue);"></span>
+            <span>Wrapper Runtime Settings</span>
+          </span>
+          <span>▾</span>
+        </button>
+        <div id="accSettings" class="acc-body" style="display: flex; flex-direction: column; gap: 10px;">
+          <label class="flex items-center justify-between gap-2" style="cursor: pointer;">
+            <span>Strict Wrapper Error Trapping</span>
+            <input id="cfgStrictTrap" type="checkbox" checked />
+          </label>
+          <label class="flex items-center justify-between gap-2" style="cursor: pointer;">
+            <span>Auto-Pause on Trapped Error</span>
+            <input id="cfgBreakOnError" type="checkbox" checked />
+          </label>
+          <label class="flex items-center justify-between gap-2" style="cursor: pointer;">
+            <span>Mount Loaded HTML DOM on Run</span>
+            <input id="cfgMountHtmlDom" type="checkbox" checked />
+          </label>
+          <div>
+            <div class="flex justify-between" style="margin-bottom: 4px;">
+              <span>Host Step Latency</span>
+              <span id="cfgLatencyLabel" class="font-mono" style="color: var(--accent-cyan);">10ms</span>
+            </div>
+            <input id="cfgLatencySlider" type="range" min="0" max="150" step="5" value="10" style="width: 100%;" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- TOAST MESSAGE BOX -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       6. APPLICATION CONTROLLER, HTML/FOLDER PARSER & STEP-DEBUGGER ENGINE
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // A. STANDALONE EXPORTABLE `hostwrap.js` SOURCE TEMPLATE
+      // -----------------------------------------------------------------------
+      const STANDALONE_HOSTWRAP_JS = `/**
+ * hostwrap.js v3.1.0 — Standalone Localhost & Edge Wrapper Runtime Library
+ * Drop this file into your localhost project folder. When loaded before your
+ * scripts (or alongside HostWrap Inspector), window.HostWrap automatically
+ * overrides the embedded fallback runtime.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    const api = factory({ source: 'external (./hostwrap.js)' });
+    root.createHostWrap = factory;
+    root.HostWrap = api;
+    root.HostWrapper = api;
+    root.HostWrapperError = api.HostWrapperError;
+  }
+}(typeof globalThis !== 'undefined' ? globalThis : this, function (options = {}) {
+  'use strict';
+
+  class HostWrapperError extends Error {
+    constructor(code, message, meta = {}) {
+      super(\`[\${code}] \${message}\`);
+      this.name = 'HostWrapperError';
+      this.code = code;
+      this.meta = meta;
+    }
+  }
+
+  const listeners = new Set();
+  const config = {
+    env: options.env || 'localhost-dev',
+    strictTrap: options.strictTrap !== undefined ? options.strictTrap : true,
+    source: options.source || 'external (./hostwrap.js)',
+    version: '3.1.0'
+  };
+
+  function emit(eventType, payload) {
+    listeners.forEach(fn => {
+      try { fn(eventType, payload); } catch (_) {}
+    });
+  }
+
+  return {
+    meta: {
+      version: config.version,
+      source: config.source,
+      loadedAt: new Date().toISOString()
+    },
+    HostWrapperError,
+    onEvent(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    configure(next = {}) {
+      Object.assign(config, next);
+      emit('configure', { ...config });
+    },
+    getConfig() {
+      return { ...config };
+    },
+    log(...args) { console.log('[HostWrap]', ...args); emit('log', { level: 'log', args }); },
+    info(...args) { console.info('[HostWrap]', ...args); emit('log', { level: 'info', args }); },
+    warn(...args) { console.warn('[HostWrap]', ...args); emit('log', { level: 'warn', args }); },
+    error(...args) { console.error('[HostWrap]', ...args); emit('log', { level: 'error', args }); },
+    inspect(label, scopeSnapshot = {}) {
+      console.debug(\`[HostWrap:inspect] \${label}\`, scopeSnapshot);
+      emit('inspect', { label, scopeSnapshot });
+      return scopeSnapshot;
+    },
+    assert(condition, message, code = 'ERR_ASSERTION_FAILED') {
+      if (!condition) {
+        throw new HostWrapperError(code, message || 'HostWrapper assertion failed');
+      }
+      return true;
+    },
+    async guard(fn, fallbackValue = null) {
+      try {
+        return await fn();
+      } catch (err) {
+        emit('trapped_error', { error: err });
+        if (!config.strictTrap) throw err;
+        return fallbackValue;
+      }
+    },
+    wrapFunction(fnName, fn) {
+      return function wrappedHostFn(...args) {
+        emit('call_enter', { fnName, args });
+        try {
+          const res = fn.apply(this, args);
+          if (res && typeof res.then === 'function') {
+            return res.then(
+              val => { emit('call_exit', { fnName, result: val }); return val; },
+              err => { emit('trapped_error', { fnName, error: err }); throw err; }
+            );
+          }
+          emit('call_exit', { fnName, result: res });
+          return res;
+        } catch (err) {
+          emit('trapped_error', { fnName, error: err });
+          throw err;
+        }
+      };
+    }
+  };
+}));
+`;
+
+      // -----------------------------------------------------------------------
+      // B. BUILT-IN SAMPLE SCRIPTS & SAMPLE HTML PAGE
+      // -----------------------------------------------------------------------
+      const SAMPLE_FILES = [
+        {
+          id: 'sample-audit-js',
+          name: 'wrapper-audit.js',
+          path: 'samples/wrapper-audit.js',
+          kind: 'js',
+          lineOffset: 0,
+          defaultBreakpoints: [16, 22],
+          code: `// HostWrap Sample 1: External/Embedded Runtime & Error Trapping
+const RUNTIME_INFO = HostWrap.meta;
+let requestCounter = 400;
+const policy = { maxRisk: 0.8, allowGuest: false };
+
+function evaluateToken(rawToken) {
+  let clean = rawToken.trim();
+  let entropy = clean.length * 0.12;
+  HostWrap.inspect("evaluateToken:locals", { clean, entropy });
+  return { clean, entropy };
+}
+
+function handleGatewayCall(principalId, token) {
+  requestCounter += 1;
+  const parsed = evaluateToken(token);
+
+  // Breakpoint armed here — open Burger Menu to inspect Local & Global scopes
+  let risk = Number((parsed.entropy / 2).toFixed(2));
+  if (risk > policy.maxRisk) {
+    HostWrap.warn("Risk threshold exceeded", { principalId, risk });
+  }
+
+  if (!principalId && !policy.allowGuest) {
+    throw new HostWrapperError("ERR_NO_PRINCIPAL", "Gateway rejected unauthenticated call");
+  }
+  return { ok: true, principalId, risk, totalCalls: requestCounter };
+}
+
+console.log("Loaded HostWrap source:", RUNTIME_INFO.source);
+const validCall = handleGatewayCall("usr_99", "  signed_session_key_2026  ");
+console.log("Valid call response:", validCall);
+
+// Second call triggers a trapped HostWrapperError and auto-pauses debugger
+const rejectedCall = handleGatewayCall(null, "  anon_probe  ");
+console.log("Unreachable:", rejectedCall);`
+        },
+        {
+          id: 'sample-html-page',
+          name: 'localhost-demo.html',
+          path: 'samples/localhost-demo.html',
+          kind: 'html',
+          rawHtml: `<!DOCTYPE html>
+<html>
+<head>
+  <title>Localhost HostWrap Target</title>
+  <script src="./hostwrap.js"><\/script>
+</head>
+<body>
+  <div id="app-banner" data-env="staging">Ready</div>
+  <script>
+    // Extracted inline <script> from localhost-demo.html (line numbers mapped!)
+    const bannerEl = document.getElementById("app-banner");
+    let bootCount = 1;
+
+    function mountWidget(widgetName) {
+      let statusText = "Mounted " + widgetName + " #" + bootCount;
+      if (bannerEl) bannerEl.textContent = statusText;
+      HostWrap.info("DOM Updated:", statusText);
+      return statusText;
+    }
+
+    const msg = mountWidget("TelemetryCard");
+    console.log("Widget output:", msg);
+  <\/script>
+</body>
+</html>`
+        },
+        {
+          id: 'sample-loop-js',
+          name: 'batch-worker.js',
+          path: 'samples/batch-worker.js',
+          kind: 'js',
+          lineOffset: 0,
+          defaultBreakpoints: [8],
+          code: `// HostWrap Sample 3: Loop Stepping & Local Mutation
+let globalSum = 0;
+const weights = [10, 25, 40, 55];
+
+function processWeights(list) {
+  let peak = 0;
+  for (let i = 0; i < list.length; i++) {
+    let scaled = list[i] * 2;
+    globalSum += scaled;
+    if (scaled > peak) peak = scaled;
+    console.log("Iter " + i, { scaled, peak, globalSum });
+  }
+  return peak;
+}
+
+const highest = processWeights(weights);
+console.info("Finished batch. Peak =", highest);`
+        }
+      ];
+
+      // -----------------------------------------------------------------------
+      // C. APPLICATION STATE
+      // -----------------------------------------------------------------------
+      const state = {
+        files: [], // { id, name, path, kind: 'js'|'html-script'|'html'|'asset', parentHtmlId?, lineOffset, code, rawHtml?, breakpoints: Set }
+        activeFileId: null,
+        activeHtmlId: null,
+        activeView: 'console', // 'console' | 'code' | 'files' | 'split'
+        execStatus: 'IDLE', // 'IDLE' | 'RUNNING' | 'PAUSED' | 'ERROR' | 'DONE'
+        pausedLine: null, // 1-indexed relative to active script
+        errorLine: null,
+        pauseReason: '',
+        stepMode: false,
+        resumeResolver: null,
+        runToken: 0,
+        callStack: [],
+        globalVars: {},
+        logs: [],
+        logFilter: 'all',
+        replHistory: [],
+        replHistoryIndex: -1,
+        settings: {
+          strictTrap: true,
+          breakOnError: true,
+          mountHtmlDom: true,
+          latencyMs: 10
+        }
+      };
+
+      // -----------------------------------------------------------------------
+      // D. DOM CACHE
+      // -----------------------------------------------------------------------
+      const dom = {
+        libSourcePill: document.getElementById('libSourcePill'),
+        activeFileSubtitle: document.getElementById('activeFileSubtitle'),
+        statusPill: document.getElementById('statusPill'),
+        statusDot: document.getElementById('statusDot'),
+        statusText: document.getElementById('statusText'),
+        btnOpenBurger: document.getElementById('btnOpenBurger'),
+        burgerBadge: document.getElementById('burgerBadge'),
+        btnRun: document.getElementById('btnRun'),
+        btnRunLabel: document.getElementById('btnRunLabel'),
+        btnStep: document.getElementById('btnStep'),
+        btnReset: document.getElementById('btnReset'),
+        tabConsole: document.getElementById('tabConsole'),
+        tabCode: document.getElementById('tabCode'),
+        tabFiles: document.getElementById('tabFiles'),
+        tabSplit: document.getElementById('tabSplit'),
+        errCountPill: document.getElementById('errCountPill'),
+        linePill: document.getElementById('linePill'),
+        filesCountPill: document.getElementById('filesCountPill'),
+        pausedBanner: document.getElementById('pausedBanner'),
+        pausedBannerText: document.getElementById('pausedBannerText'),
+        btnQuickInspect: document.getElementById('btnQuickInspect'),
+        paneConsole: document.getElementById('paneConsole'),
+        paneCode: document.getElementById('paneCode'),
+        paneFiles: document.getElementById('paneFiles'),
+        hostToolbarMeta: document.getElementById('hostToolbarMeta'),
+        logFilterSelect: document.getElementById('logFilterSelect'),
+        btnClearLogs: document.getElementById('btnClearLogs'),
+        consoleStream: document.getElementById('consoleStream'),
+        replPrompt: document.getElementById('replPrompt'),
+        replInput: document.getElementById('replInput'),
+        btnReplPrev: document.getElementById('btnReplPrev'),
+        btnReplRun: document.getElementById('btnReplRun'),
+        editorFileLabel: document.getElementById('editorFileLabel'),
+        editorOffsetBadge: document.getElementById('editorOffsetBadge'),
+        btnQuickLoadHtml: document.getElementById('btnQuickLoadHtml'),
+        btnQuickLoadFolder: document.getElementById('btnQuickLoadFolder'),
+        editorScroll: document.getElementById('editorScroll'),
+        editorGutter: document.getElementById('editorGutter'),
+        lineHighlights: document.getElementById('lineHighlights'),
+        codePre: document.getElementById('codePre'),
+        codeTextarea: document.getElementById('codeTextarea'),
+        workspaceStatsLabel: document.getElementById('workspaceStatsLabel'),
+        inputLoadFiles: document.getElementById('inputLoadFiles'),
+        inputLoadFolder: document.getElementById('inputLoadFolder'),
+        htmlInspectorCard: document.getElementById('htmlInspectorCard'),
+        loadedHtmlTitle: document.getElementById('loadedHtmlTitle'),
+        loadedHtmlSummary: document.getElementById('loadedHtmlSummary'),
+        btnRunHtmlEntry: document.getElementById('btnRunHtmlEntry'),
+        btnToggleHtmlDom: document.getElementById('btnToggleHtmlDom'),
+        htmlLinkedScriptsList: document.getElementById('htmlLinkedScriptsList'),
+        htmlSandboxFrame: document.getElementById('htmlSandboxFrame'),
+        projectFileList: document.getElementById('projectFileList'),
+        btnRestoreSamples: document.getElementById('btnRestoreSamples'),
+        btnExportLibFiles: document.getElementById('btnExportLibFiles'),
+        // Drawer
+        drawerBackdrop: document.getElementById('drawerBackdrop'),
+        burgerDrawer: document.getElementById('burgerDrawer'),
+        btnCloseDrawer: document.getElementById('btnCloseDrawer'),
+        drawerSubtitle: document.getElementById('drawerSubtitle'),
+        drawerLibSource: document.getElementById('drawerLibSource'),
+        drawerExternalProbe: document.getElementById('drawerExternalProbe'),
+        drawerLibVersion: document.getElementById('drawerLibVersion'),
+        btnDrawerDownloadLib: document.getElementById('btnDrawerDownloadLib'),
+        btnDrawerCopySnippet: document.getElementById('btnDrawerCopySnippet'),
+        stackCountLabel: document.getElementById('stackCountLabel'),
+        accCallStack: document.getElementById('accCallStack'),
+        localCountLabel: document.getElementById('localCountLabel'),
+        accLocalScope: document.getElementById('accLocalScope'),
+        globalCountLabel: document.getElementById('globalCountLabel'),
+        accGlobalScope: document.getElementById('accGlobalScope'),
+        bpCountLabel: document.getElementById('bpCountLabel'),
+        accBreakpoints: document.getElementById('accBreakpoints'),
+        cfgStrictTrap: document.getElementById('cfgStrictTrap'),
+        cfgBreakOnError: document.getElementById('cfgBreakOnError'),
+        cfgMountHtmlDom: document.getElementById('cfgMountHtmlDom'),
+        cfgLatencySlider: document.getElementById('cfgLatencySlider'),
+        cfgLatencyLabel: document.getElementById('cfgLatencyLabel'),
+        toastBox: document.getElementById('toastBox')
+      };
+
+      // -----------------------------------------------------------------------
+      // E. TOAST & VALUE SERIALIZATION HELPERS
+      // -----------------------------------------------------------------------
+      let toastTimer = null;
+      function showToast(msg) {
+        dom.toastBox.textContent = msg;
+        dom.toastBox.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => dom.toastBox.classList.remove('show'), 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function formatTime() {
+        const d = new Date();
+        return d.toTimeString().split(' ')[0] + '.' + String(d.getMilliseconds()).padStart(3, '0');
+      }
+
+      function serializeValue(val, depth = 0) {
+        if (val === undefined) return 'undefined';
+        if (val === null) return 'null';
+        if (typeof val === 'function') return `ƒ ${val.name || 'anon'}()`;
+        if (typeof val === 'string') return depth === 0 ? val : `"${val}"`;
+        if (typeof val === 'number' || typeof val === 'boolean') return String(val);
+        if (val instanceof Error) return `${val.name}: ${val.message}`;
+        if (val instanceof Element) return `<${val.tagName.toLowerCase()}${val.id ? '#' + val.id : ''}>`;
+        if (depth > 2) return Array.isArray(val) ? '[Array]' : '{Object}';
+
+        try {
+          if (Array.isArray(val)) {
+            return `[${val.map(v => serializeValue(v, depth + 1)).join(', ')}]`;
+          }
+          const keys = Object.keys(val);
+          if (keys.length === 0) return '{}';
+          const preview = keys.slice(0, 7).map(k => `${k}: ${serializeValue(val[k], depth + 1)}`);
+          return `{ ${preview.join(', ')}${keys.length > 7 ? ', …' : ''} }`;
+        } catch (_) {
+          return '[Object]';
+        }
+      }
+
+      function getActiveFile() {
+        return state.files.find(f => f.id === state.activeFileId) || state.files[0] || null;
+      }
+
+      function toDisplayLine(file, localLine) {
+        return (file && file.lineOffset ? file.lineOffset : 0) + localLine;
+      }
+
+      // -----------------------------------------------------------------------
+      // F. HTML PARSER & FOLDER PROJECT LOADER
+      // -----------------------------------------------------------------------
+      /**
+       * Parses an HTML document string into:
+       * 1. Inline <script> blocks with exact 1-based starting line offsets in the HTML file.
+       * 2. External <script src="..."> references so folder-loaded JS files link automatically.
+       */
+      function parseHtmlDocument(htmlFileId, fileName, filePath, rawHtml) {
+        const extractedScripts = [];
+        const linkedSrcs = [];
+        const scriptTagRegex = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+        let match;
+        let scriptIndex = 0;
+
+        while ((match = scriptTagRegex.exec(rawHtml)) !== null) {
+          scriptIndex += 1;
+          const attrs = match[1] || '';
+          const innerCode = match[2] || '';
+          const srcMatch = attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+          const typeMatch = attrs.match(/\btype\s*=\s*["']([^"']+)["']/i);
+          const scriptType = typeMatch ? typeMatch[1].toLowerCase() : 'text/javascript';
+
+          // Count newlines prior to the start of innerCode so line numbers match original HTML
+          const contentStartPos = match.index + match[0].indexOf('>') + 1;
+          const precedingText = rawHtml.slice(0, contentStartPos);
+          const lineOffset = precedingText.split('\n').length - 1;
+
+          if (srcMatch) {
+            linkedSrcs.push({
+              src: srcMatch[1],
+              line: lineOffset + 1,
+              isHostWrap: /hostwrap\.js/i.test(srcMatch[1])
+            });
+          } else if (innerCode.trim() && (scriptType.includes('javascript') || scriptType === 'module' || !typeMatch)) {
+            // Trim leading blank line if <script>\n was on its own line
+            let normalizedCode = innerCode;
+            let adjustedOffset = lineOffset;
+            if (normalizedCode.startsWith('\r\n')) {
+              normalizedCode = normalizedCode.slice(2);
+              adjustedOffset += 1;
+            } else if (normalizedCode.startsWith('\n')) {
+              normalizedCode = normalizedCode.slice(1);
+              adjustedOffset += 1;
+            }
+            normalizedCode = normalizedCode.replace(/\s+$/, '');
+
+            extractedScripts.push({
+              id: `${htmlFileId}-script-${scriptIndex}`,
+              name: `${fileName} [script #${scriptIndex}]`,
+              path: `${filePath}#script-${scriptIndex}`,
+              kind: 'html-script',
+              parentHtmlId: htmlFileId,
+              lineOffset: adjustedOffset,
+              code: normalizedCode,
+              breakpoints: new Set()
+            });
+          }
+        }
+
+        return { extractedScripts, linkedSrcs };
+      }
+
+      function loadSampleWorkspace() {
+        state.files = [];
+        state.activeHtmlId = null;
+
+        SAMPLE_FILES.forEach(item => {
+          if (item.kind === 'js') {
+            state.files.push({
+              id: item.id,
+              name: item.name,
+              path: item.path,
+              kind: 'js',
+              lineOffset: 0,
+              code: item.code,
+              breakpoints: new Set(item.defaultBreakpoints || [])
+            });
+          } else if (item.kind === 'html') {
+            const htmlDoc = {
+              id: item.id,
+              name: item.name,
+              path: item.path,
+              kind: 'html',
+              rawHtml: item.rawHtml,
+              linkedSrcs: []
+            };
+            const parsed = parseHtmlDocument(item.id, item.name, item.path, item.rawHtml);
+            htmlDoc.linkedSrcs = parsed.linkedSrcs;
+            state.files.push(htmlDoc, ...parsed.extractedScripts);
+            if (!state.activeHtmlId) state.activeHtmlId = item.id;
+          }
+        });
+
+        state.activeFileId = state.files.find(f => f.kind === 'js' || f.kind === 'html-script')?.id || null;
+        renderProjectFiles();
+        selectProjectFile(state.activeFileId, false);
+      }
+
+      async function handleUploadedFileList(fileList, isFolderUpload = false) {
+        const filesArr = Array.from(fileList || []);
+        if (filesArr.length === 0) return;
+
+        resetRuntime(true);
+        const importedEntries = [];
+        let firstHtmlId = null;
+        let firstExecutableId = null;
+        let detectedExternalHostWrap = false;
+
+        for (const file of filesArr) {
+          const relPath = file.webkitRelativePath || file.name;
+          const lower = file.name.toLowerCase();
+
+          // Ignore heavy dependency directories when loading a folder
+          if (relPath.includes('node_modules/') || relPath.includes('.git/')) continue;
+
+          if (lower === 'hostwrap.js') {
+            detectedExternalHostWrap = true;
+          }
+
+          if (lower.endsWith('.html') || lower.endsWith('.htm')) {
+            const text = await file.text();
+            const htmlId = 'html-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+            const parsed = parseHtmlDocument(htmlId, file.name, relPath, text);
+            const htmlRecord = {
+              id: htmlId,
+              name: file.name,
+              path: relPath,
+              kind: 'html',
+              rawHtml: text,
+              linkedSrcs: parsed.linkedSrcs
+            };
+            importedEntries.push(htmlRecord, ...parsed.extractedScripts);
+            if (!firstHtmlId) firstHtmlId = htmlId;
+            if (!firstExecutableId && parsed.extractedScripts.length > 0) {
+              firstExecutableId = parsed.extractedScripts[0].id;
+            }
+          } else if (lower.endsWith('.js') || lower.endsWith('.mjs')) {
+            const text = await file.text();
+            const jsId = 'js-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+            importedEntries.push({
+              id: jsId,
+              name: file.name,
+              path: relPath,
+              kind: 'js',
+              lineOffset: 0,
+              code: text,
+              breakpoints: new Set()
+            });
+            if (!firstExecutableId && lower !== 'hostwrap.js') {
+              firstExecutableId = jsId;
+            }
+          } else if (lower.endsWith('.css') || lower.endsWith('.json')) {
+            const text = await file.text();
+            importedEntries.push({
+              id: 'asset-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+              name: file.name,
+              path: relPath,
+              kind: 'asset',
+              lineOffset: 0,
+              code: text,
+              breakpoints: new Set()
+            });
+          }
+        }
+
+        if (importedEntries.length === 0) {
+          showToast('No .html, .js, .css, or .json files found.');
+          return;
+        }
+
+        if (isFolderUpload) {
+          state.files = importedEntries;
+        } else {
+          state.files = [...importedEntries, ...state.files];
+        }
+
+        if (firstHtmlId) state.activeHtmlId = firstHtmlId;
+        const targetFileId = firstExecutableId || importedEntries[0].id;
+
+        if (detectedExternalHostWrap) {
+          appendConsoleLog('sys', ['Detected external hostwrap.js inside loaded folder! Localhost external priority verified.']);
+        }
+
+        renderProjectFiles();
+        selectProjectFile(targetFileId, false);
+        appendConsoleLog('sys', [
+          `Loaded ${importedEntries.length} project item(s)${isFolderUpload ? ' from local folder' : ''}.`
+        ]);
+        showToast(`Loaded ${importedEntries.length} file(s)`);
+      }
+
+      function selectProjectFile(fileId, autoSwitchToCode = true) {
+        const target = state.files.find(f => f.id === fileId);
+        if (!target) return;
+
+        if (target.kind === 'html') {
+          state.activeHtmlId = target.id;
+          const childScript = state.files.find(f => f.parentHtmlId === target.id);
+          if (childScript) {
+            state.activeFileId = childScript.id;
+          }
+        } else {
+          state.activeFileId = target.id;
+          if (target.parentHtmlId) {
+            state.activeHtmlId = target.parentHtmlId;
+          }
+        }
+
+        const active = getActiveFile();
+        if (active) {
+          dom.activeFileSubtitle.textContent = active.path || active.name;
+          dom.editorFileLabel.textContent = active.name;
+          if (active.lineOffset > 0) {
+            dom.editorOffsetBadge.textContent = `HTML +L${active.lineOffset}`;
+            dom.editorOffsetBadge.classList.remove('hidden');
+          } else {
+            dom.editorOffsetBadge.classList.add('hidden');
+          }
+          dom.codeTextarea.value = active.code || '';
+        }
+
+        renderProjectFiles();
+        renderEditor();
+        if (autoSwitchToCode && state.activeView === 'files') {
+          switchView('code');
+        }
+      }
+
+      function mountHtmlInSandbox(htmlDoc) {
+        if (!htmlDoc || !htmlDoc.rawHtml) return;
+        // Strip <script> tags when mounting visual DOM preview so our step-debugger controls script execution
+        const safeDomHtml = htmlDoc.rawHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+        dom.htmlSandboxFrame.srcdoc = safeDomHtml;
+      }
+
+      // -----------------------------------------------------------------------
+      // G. CONSOLE LOGGING & RENDERING
+      // -----------------------------------------------------------------------
+      function appendConsoleLog(level, args, meta = {}) {
+        const text = args.map(a => serializeValue(a, 0)).join(' ');
+        state.logs.push({
+          id: Date.now() + Math.random(),
+          time: formatTime(),
+          level,
+          text,
+          stack: meta.stack || null,
+          line: meta.line || null,
+          fileId: meta.fileId || state.activeFileId
+        });
+        renderConsoleLogs();
+      }
+
+      function renderConsoleLogs() {
+        const errCount = state.logs.filter(l => l.level === 'error').length;
+        if (errCount > 0) {
+          dom.errCountPill.textContent = errCount;
+          dom.errCountPill.classList.remove('hidden');
+        } else {
+          dom.errCountPill.classList.add('hidden');
+        }
+
+        const filtered = state.logs.filter(l => {
+          if (state.logFilter === 'all') return true;
+          return l.level === state.logFilter;
+        });
+
+        if (filtered.length === 0) {
+          dom.consoleStream.innerHTML = `
+            <div style="text-align:center; padding: 36px 16px; color: var(--text-muted);">
+              <div class="font-mono" style="font-size: 12px;">No console logs for filter "${state.logFilter}".</div>
+              <div style="font-size: 11px; margin-top: 4px;">Tap Run to execute active script or type JS below.</div>
+            </div>`;
+          return;
+        }
+
+        dom.consoleStream.innerHTML = filtered.map(entry => {
+          const tagMap = {
+            log: 'LOG',
+            info: 'INFO',
+            warn: 'WARN',
+            error: 'ERR',
+            sys: 'HOST',
+            'repl-in': 'REPL >',
+            'repl-out': 'VAL'
+          };
+          const tagLabel = tagMap[entry.level] || entry.level.toUpperCase();
+          const jumpBtn = entry.line
+            ? `<button class="log-jump-btn" onclick="window.__jumpToLine('${entry.fileId || ''}', ${entry.line})">L${entry.line}</button>`
+            : '';
+          const stackBlock = entry.stack
+            ? `<pre class="log-stack">${escapeHtml(entry.stack)}</pre>`
+            : '';
+
+          return `
+            <div class="log-card lvl-${entry.level}">
+              <div class="log-meta">
+                <span class="log-tag">${tagLabel}</span>
+                <span style="color: var(--text-muted);">${entry.time}</span>
+                ${jumpBtn}
+              </div>
+              <div style="white-space: pre-wrap; word-break: break-word; line-height: 1.45;">${escapeHtml(entry.text)}</div>
+              ${stackBlock}
+            </div>
+          `;
+        }).join('');
+
+        dom.consoleStream.scrollTop = dom.consoleStream.scrollHeight;
+      }
+
+      window.__jumpToLine = function (fileId, displayLine) {
+        if (fileId && fileId !== state.activeFileId) {
+          selectProjectFile(fileId, false);
+        }
+        const active = getActiveFile();
+        const localLine = Math.max(1, displayLine - (active?.lineOffset || 0));
+        if (state.activeView === 'console' || state.activeView === 'files') {
+          switchView('code');
+        }
+        closeDrawer();
+        dom.editorScroll.scrollTo({ top: Math.max(0, (localLine - 4) * 22), behavior: 'smooth' });
+      };
+
+      // -----------------------------------------------------------------------
+      // H. SYNTAX HIGHLIGHTING & EDITOR GUTTER
+      // -----------------------------------------------------------------------
+      function highlightCode(source) {
+        const regex = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|throw|try|catch|finally|new|typeof|instanceof|async|await|true|false|null|undefined)\b|\b(console|HostWrap|HostWrapper|HostWrapperError|document|window|Math|JSON|Object|Array|String|Number|Error)\b|\b(\d+(?:\.\d+)?)\b|\b([a-zA-Z_$][\w$]*)(?=\s*\()/g;
+        let out = '';
+        let last = 0;
+        let m;
+
+        while ((m = regex.exec(source)) !== null) {
+          if (m.index > last) out += escapeHtml(source.slice(last, m.index));
+          const [full, com, str, kw, bi, num, fn] = m;
+          if (com) out += `<span class="tok-com">${escapeHtml(com)}</span>`;
+          else if (str) out += `<span class="tok-str">${escapeHtml(str)}</span>`;
+          else if (kw) out += `<span class="tok-kw">${escapeHtml(kw)}</span>`;
+          else if (bi) out += `<span class="tok-bi">${escapeHtml(bi)}</span>`;
+          else if (num) out += `<span class="tok-num">${escapeHtml(num)}</span>`;
+          else if (fn) out += `<span class="tok-fn">${escapeHtml(fn)}</span>`;
+          else out += escapeHtml(full);
+          last = regex.lastIndex;
+        }
+        if (last < source.length) out += escapeHtml(source.slice(last));
+        if (source.endsWith('\n')) out += ' ';
+        return out;
+      }
+
+      function renderEditor() {
+        const file = getActiveFile();
+        const code = file ? (file.code || '') : '';
+        const offset = file ? (file.lineOffset || 0) : 0;
+        const bps = file && file.breakpoints ? file.breakpoints : new Set();
+        const lines = code.split('\n');
+
+        dom.codePre.innerHTML = highlightCode(code);
+
+        let gutterHtml = '';
+        let hlHtml = '';
+
+        for (let i = 1; i <= lines.length; i++) {
+          const dispLine = offset + i;
+          const hasBp = bps.has(i);
+          const isPaused = state.pausedLine === i;
+          const isErr = state.errorLine === i;
+
+          const cls = [
+            'gutter-row',
+            hasBp ? 'has-bp' : '',
+            isPaused ? 'is-paused' : '',
+            isErr ? 'is-error' : ''
+          ].filter(Boolean).join(' ');
+
+          gutterHtml += `
+            <div class="${cls}" data-line="${i}" title="Toggle breakpoint on line ${dispLine}">
+              <span class="bp-dot"></span>
+              <span>${dispLine}</span>
+            </div>
+          `;
+
+          let stripCls = 'hl-strip';
+          if (isPaused) stripCls += ' active-exec';
+          else if (isErr) stripCls += ' error-exec';
+          hlHtml += `<div class="${stripCls}"></div>`;
+        }
+
+        dom.editorGutter.innerHTML = gutterHtml;
+        dom.lineHighlights.innerHTML = hlHtml;
+
+        dom.codeTextarea.style.height = Math.max(dom.codePre.scrollHeight, 320) + 'px';
+        dom.codeTextarea.style.width = Math.max(dom.codePre.scrollWidth, dom.editorScroll.clientWidth - 56) + 'px';
+
+        renderBreakpointsDrawer();
+        updateBadges();
+      }
+
+      // -----------------------------------------------------------------------
+      // I. INSTRUMENTED STEP-DEBUGGER ENGINE
+      // -----------------------------------------------------------------------
+      function instrumentScript(rawSource) {
+        const lines = rawSource.split('\n');
+        const declaredFns = new Set();
+        const fnDeclRegex = /\bfunction\s+([a-zA-Z_$][\w$]*)\s*\(/g;
+        let m;
+        while ((m = fnDeclRegex.exec(rawSource)) !== null) {
+          declaredFns.add(m[1]);
+        }
+
+        const globalIdents = new Set();
+        let currentFnLocals = new Set();
+        let braceDepth = 0;
+        let fnStartDepth = null;
+
+        return lines.map((line, idx) => {
+          const lineNum = idx + 1;
+          const trimmed = line.trim();
+
+          if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) {
+            return line;
+          }
+
+          const fnMatch = trimmed.match(/^function\s+([a-zA-Z_$][\w$]*)\s*\(([^)]*)\)\s*\{/);
+          if (fnMatch) {
+            const fnName = fnMatch[1];
+            const params = fnMatch[2]
+              .split(',')
+              .map(p => p.trim().split('=')[0].trim())
+              .filter(Boolean);
+
+            fnStartDepth = braceDepth;
+            currentFnLocals = new Set(params);
+
+            const opens = (line.match(/\{/g) || []).length;
+            const closes = (line.match(/\}/g) || []).length;
+            braceDepth += opens - closes;
+
+            const snap = params.map(p => `${p}: typeof ${p} !== 'undefined' ? ${p} : undefined`).join(', ');
+            return line.replace(/^(\s*)function\s+/, '$1async function ') +
+              ` __rt.enterFrame("${fnName}", ${lineNum}, () => ({ ${snap} }), (__e) => eval(__e)); try {`;
+          }
+
+          const varRegex = /\b(?:const|let|var)\s+([a-zA-Z_$][\w$]*)/g;
+          let vm;
+          while ((vm = varRegex.exec(trimmed)) !== null) {
+            if (fnStartDepth !== null) currentFnLocals.add(vm[1]);
+            else globalIdents.add(vm[1]);
+          }
+
+          const visibleLocals = fnStartDepth !== null ? Array.from(currentFnLocals) : Array.from(globalIdents);
+          const visibleGlobals = Array.from(globalIdents);
+
+          const localCap = `() => { const __o = {}; ${visibleLocals.map(v => `try { __o["${v}"] = ${v}; } catch(_e) {}`).join(' ')} return __o; }`;
+          const globalCap = `() => { const __g = {}; ${visibleGlobals.map(v => `try { __g["${v}"] = ${v}; } catch(_e) {}`).join(' ')} return __g; }`;
+
+          let transformed = line;
+          declaredFns.forEach(fnName => {
+            const callPat = new RegExp(`(?<!function\\s)(?<!\\.)(?<!await\\s)\\b${fnName}\\s*\\(`, 'g');
+            transformed = transformed.replace(callPat, `await ${fnName}(`);
+          });
+
+          const isCloseOnly = /^\}+;?\s*$/.test(trimmed);
+          const opens = (line.match(/\{/g) || []).length;
+          const closes = (line.match(/\}/g) || []).length;
+          braceDepth += opens - closes;
+
+          if (fnStartDepth !== null && braceDepth <= fnStartDepth && isCloseOnly) {
+            fnStartDepth = null;
+            currentFnLocals.clear();
+            return `} finally { __rt.exitFrame(); } ${transformed}`;
+          }
+
+          if (isCloseOnly || /^\}\s*else\b/.test(trimmed)) {
+            return transformed;
+          }
+
+          return `await __rt.step(${lineNum}, ${localCap}, ${globalCap}, (__e) => eval(__e)); ` + transformed;
+        }).join('\n');
+      }
+
+      async function runActiveFile(stepImmediately = false) {
+        const file = getActiveFile();
+        if (!file) {
+          showToast('No script selected.');
+          return;
+        }
+        if (file.kind === 'asset') {
+          showToast('CSS/JSON assets are view-only. Select a JS or HTML script.');
+          return;
+        }
+
+        // If this script belongs to a loaded HTML document, mount its DOM first if enabled
+        let sandboxDoc = document;
+        if (file.parentHtmlId && state.settings.mountHtmlDom) {
+          const htmlDoc = state.files.find(f => f.id === file.parentHtmlId);
+          if (htmlDoc) {
+            mountHtmlInSandbox(htmlDoc);
+            await new Promise(r => setTimeout(r, 30));
+            if (dom.htmlSandboxFrame.contentDocument) {
+              sandboxDoc = dom.htmlSandboxFrame.contentDocument;
+            }
+          }
+        }
+
+        const token = ++state.runToken;
+        state.execStatus = 'RUNNING';
+        state.pausedLine = null;
+        state.errorLine = null;
+        state.pauseReason = '';
+        state.stepMode = stepImmediately;
+        state.callStack = [{
+          id: 'frame-global',
+          fnName: '<global>',
+          line: 1,
+          locals: {},
+          evalFn: (expr) => eval(expr)
+        }];
+        state.globalVars = {};
+        updateDebuggerControls();
+        renderEditor();
+
+        appendConsoleLog('sys', [
+          `Running "${file.name}" via HostWrap [${window.HostWrap.meta.source}]`
+        ], { fileId: file.id });
+
+        // Bridge HostWrap runtime events into the console stream
+        const offHostEvents = window.HostWrap.onEvent((evt, payload) => {
+          if (token !== state.runToken) return;
+          if (evt === 'log') {
+            appendConsoleLog(payload.level, payload.args, {
+              line: toDisplayLine(file, rt.currentLine),
+              fileId: file.id
+            });
+          } else if (evt === 'inspect') {
+            appendConsoleLog('info', [`[inspect] ${payload.label}:`, payload.scopeSnapshot], {
+              line: toDisplayLine(file, rt.currentLine),
+              fileId: file.id
+            });
+          }
+        });
+
+        const rt = {
+          currentLine: 1,
+          enterFrame(fnName, line, capLocals, evalFn) {
+            if (token !== state.runToken) throw new Error('__ABORT__');
+            this.currentLine = line;
+            state.callStack.push({
+              id: 'f-' + state.callStack.length + '-' + Date.now(),
+              fnName,
+              line,
+              locals: capLocals ? capLocals() : {},
+              evalFn
+            });
+            renderDrawerScopes();
+          },
+          exitFrame() {
+            if (state.callStack.length > 1) state.callStack.pop();
+            renderDrawerScopes();
+          },
+          async step(line, capLocals, capGlobals, evalFn) {
+            if (token !== state.runToken) throw new Error('__ABORT__');
+            this.currentLine = line;
+
+            const top = state.callStack[state.callStack.length - 1];
+            if (top) {
+              top.line = line;
+              top.locals = capLocals ? capLocals() : {};
+              top.evalFn = evalFn;
+            }
+            if (capGlobals) state.globalVars = capGlobals();
+
+            if (state.settings.latencyMs > 0) {
+              await new Promise(r => setTimeout(r, state.settings.latencyMs));
+              if (token !== state.runToken) throw new Error('__ABORT__');
+            }
+
+            const hitBp = file.breakpoints && file.breakpoints.has(line);
+            if (hitBp || state.stepMode) {
+              const dispLine = toDisplayLine(file, line);
+              state.execStatus = 'PAUSED';
+              state.pausedLine = line;
+              state.pauseReason = hitBp ? `Breakpoint at line ${dispLine}` : `Stepped to line ${dispLine}`;
+              updateDebuggerControls();
+              renderEditor();
+              renderDrawerScopes();
+
+              await new Promise(resolve => { state.resumeResolver = resolve; });
+              if (token !== state.runToken) throw new Error('__ABORT__');
+
+              state.execStatus = 'RUNNING';
+              state.pausedLine = null;
+              updateDebuggerControls();
+              renderEditor();
+            }
+          }
+        };
+
+        const sandboxConsole = {
+          log: (...args) => appendConsoleLog('log', args, { line: toDisplayLine(file, rt.currentLine), fileId: file.id }),
+          info: (...args) => appendConsoleLog('info', args, { line: toDisplayLine(file, rt.currentLine), fileId: file.id }),
+          warn: (...args) => appendConsoleLog('warn', args, { line: toDisplayLine(file, rt.currentLine), fileId: file.id }),
+          error: (...args) => appendConsoleLog('error', args, { line: toDisplayLine(file, rt.currentLine), fileId: file.id })
+        };
+
+        let instrumented = '';
+        try {
+          instrumented = instrumentScript(file.code || '');
+        } catch (synErr) {
+          offHostEvents();
+          state.execStatus = 'ERROR';
+          appendConsoleLog('error', [`Instrumentation Syntax Error: ${synErr.message}`], { fileId: file.id });
+          updateDebuggerControls();
+          return;
+        }
+
+        try {
+          const AsyncFn = Object.getPrototypeOf(async function () {}).constructor;
+          const runner = new AsyncFn(
+            '__rt', 'console', 'HostWrap', 'HostWrapper', 'HostWrapperError', 'document',
+            instrumented
+          );
+          await runner(rt, sandboxConsole, window.HostWrap, window.HostWrap, window.HostWrap.HostWrapperError, sandboxDoc);
+
+          offHostEvents();
+          if (token !== state.runToken) return;
+          state.execStatus = 'DONE';
+          state.pausedLine = null;
+          appendConsoleLog('sys', ['Execution completed cleanly (exit 0).'], { fileId: file.id });
+          updateDebuggerControls();
+          renderEditor();
+          renderDrawerScopes();
+        } catch (err) {
+          offHostEvents();
+          if (err && err.message === '__ABORT__') return;
+
+          const errLocalLine = rt.currentLine || 1;
+          const errDispLine = toDisplayLine(file, errLocalLine);
+          state.errorLine = errLocalLine;
+
+          const stackLines = state.callStack.slice().reverse()
+            .map(f => `    at ${f.fnName} (${file.name}:${toDisplayLine(file, f.line)}:1)`)
+            .join('\n');
+          const stackText = `${err.name || 'Error'}: ${err.message}\n${stackLines}\n    at HostWrap.sandboxInvoke (${window.HostWrap.meta.source})`;
+
+          appendConsoleLog('error', [
+            state.settings.strictTrap
+              ? `[TRAPPED] ${err.name}: ${err.message}`
+              : `Uncaught ${err.name}: ${err.message}`
+          ], { line: errDispLine, stack: stackText, fileId: file.id });
+
+          if (state.settings.breakOnError) {
+            state.execStatus = 'PAUSED';
+            state.pausedLine = errLocalLine;
+            state.pauseReason = `Trapped ${err.name} at line ${errDispLine}`;
+            updateDebuggerControls();
+            renderEditor();
+            renderDrawerScopes();
+
+            await new Promise(resolve => { state.resumeResolver = resolve; });
+            if (token !== state.runToken) return;
+          }
+
+          state.execStatus = 'ERROR';
+          state.pausedLine = null;
+          updateDebuggerControls();
+          renderEditor();
+        }
+      }
+
+      function resumeOrRun(singleStep = false) {
+        if (state.execStatus === 'PAUSED' && state.resumeResolver) {
+          state.stepMode = singleStep;
+          const fn = state.resumeResolver;
+          state.resumeResolver = null;
+          fn();
+        } else {
+          runActiveFile(singleStep);
+        }
+      }
+
+      function resetRuntime(silent = false) {
+        state.runToken++;
+        if (state.resumeResolver) {
+          const fn = state.resumeResolver;
+          state.resumeResolver = null;
+          fn();
+        }
+        state.execStatus = 'IDLE';
+        state.pausedLine = null;
+        state.errorLine = null;
+        state.pauseReason = '';
+        state.stepMode = false;
+        state.callStack = [];
+        state.globalVars = {};
+        updateDebuggerControls();
+        renderEditor();
+        renderDrawerScopes();
+        if (!silent) appendConsoleLog('sys', ['Runtime reset.']);
+      }
+
+      // -----------------------------------------------------------------------
+      // J. SCOPE-AWARE CONSOLE REPL
+      // -----------------------------------------------------------------------
+      function evaluateRepl(rawExpr) {
+        const expr = rawExpr.trim();
+        if (!expr) return;
+        state.replHistory.push(expr);
+        state.replHistoryIndex = state.replHistory.length;
+        appendConsoleLog('repl-in', [expr]);
+
+        try {
+          const topFrame = state.callStack[state.callStack.length - 1];
+          let res;
+          if (topFrame && typeof topFrame.evalFn === 'function') {
+            res = topFrame.evalFn(`(${expr})`);
+          } else {
+            const keys = Object.keys(state.globalVars);
+            const vals = Object.values(state.globalVars);
+            const fn = new Function(...keys, `return (${expr});`);
+            res = fn(...vals);
+          }
+          appendConsoleLog('repl-out', [res]);
+        } catch (err) {
+          try {
+            const topFrame = state.callStack[state.callStack.length - 1];
+            const stmtRes = topFrame && typeof topFrame.evalFn === 'function'
+              ? topFrame.evalFn(expr)
+              : (0, eval)(expr);
+            appendConsoleLog('repl-out', [stmtRes]);
+          } catch (finalErr) {
+            appendConsoleLog('error', [`REPL Error: ${finalErr.message}`]);
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // K. UI RENDERING: PROJECT FILES, SCOPES, BREAKPOINTS & CONTROLS
+      // -----------------------------------------------------------------------
+      function renderProjectFiles() {
+        const executableCount = state.files.filter(f => f.kind === 'js' || f.kind === 'html-script').length;
+        dom.filesCountPill.textContent = executableCount;
+        dom.workspaceStatsLabel.textContent = `${state.files.length} items`;
+
+        // Render active HTML card if an HTML document is loaded
+        const htmlDoc = state.files.find(f => f.id === state.activeHtmlId && f.kind === 'html');
+        if (htmlDoc) {
+          dom.htmlInspectorCard.classList.remove('hidden');
+          const inlineChildren = state.files.filter(f => f.parentHtmlId === htmlDoc.id);
+          dom.loadedHtmlTitle.textContent = htmlDoc.path || htmlDoc.name;
+          dom.loadedHtmlSummary.textContent = `${inlineChildren.length} inline <script> • ${(htmlDoc.linkedSrcs || []).length} <script src="...">`;
+
+          if (htmlDoc.linkedSrcs && htmlDoc.linkedSrcs.length > 0) {
+            dom.htmlLinkedScriptsList.innerHTML = htmlDoc.linkedSrcs.map(ref => {
+              const matchedLocal = state.files.find(f =>
+                f.kind === 'js' && (f.path.endsWith(ref.src.replace(/^\.\//, '')) || f.name === ref.src.split('/').pop())
+              );
+              const badge = ref.isHostWrap
+                ? `<span style="color:#6ee7b7;">[HostWrap Hook Detected]</span>`
+                : matchedLocal
+                  ? `<span style="color:#38bdf8;">[Linked in Folder ✓]</span>`
+                  : `<span style="color:#94a3b8;">[External / Unloaded]</span>`;
+              return `<div class="font-mono" style="padding:3px 0; color:var(--text-secondary);">L${ref.line}: &lt;script src="${escapeHtml(ref.src)}"&gt; ${badge}</div>`;
+            }).join('');
+          } else {
+            dom.htmlLinkedScriptsList.innerHTML = '';
+          }
+        } else {
+          dom.htmlInspectorCard.classList.add('hidden');
+        }
+
+        // Render all project items
+        dom.projectFileList.innerHTML = state.files.map(file => {
+          const isSelected = file.id === state.activeFileId || file.id === state.activeHtmlId && file.kind === 'html';
+          let tagColor = '#38bdf8';
+          let tagText = 'JS';
+          if (file.kind === 'html') { tagColor = '#f472b6'; tagText = 'HTML'; }
+          else if (file.kind === 'html-script') { tagColor = '#fbbf24'; tagText = `SCRIPT +L${file.lineOffset}`; }
+          else if (file.kind === 'asset') { tagColor = '#94a3b8'; tagText = 'ASSET'; }
+
+          const bpCount = file.breakpoints ? file.breakpoints.size : 0;
+          const bpPill = bpCount > 0 ? `<span class="pill-badge" style="color:#fda4af; border-color:rgba(244,63,94,0.4);">${bpCount} BP</span>` : '';
+
+          return `
+            <button class="file-item-btn ${isSelected ? 'selected' : ''}" onclick="window.__selectProjectFile('${file.id}')">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1-5">
+                  <span class="font-mono" style="font-size:10px; font-weight:700; color:${tagColor};">[${tagText}]</span>
+                  <span class="truncate" style="font-weight:600; font-size:12px;">${escapeHtml(file.name)}</span>
+                </div>
+                <div class="font-mono truncate" style="font-size:10px; color:var(--text-muted); margin-top:2px;">${escapeHtml(file.path)}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${bpPill}
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      window.__selectProjectFile = function (fileId) {
+        selectProjectFile(fileId, true);
+      };
+
+      function buildScopeTreeHtml(varsObj, emptyMsg) {
+        const keys = Object.keys(varsObj || {});
+        if (keys.length === 0) {
+          return `<div style="color:var(--text-muted); font-family:var(--font-mono); font-size:11px;">${emptyMsg}</div>`;
+        }
+        return keys.map(k => {
+          const val = varsObj[k];
+          const isObj = val !== null && typeof val === 'object';
+          const formatted = serializeValue(val, 1);
+          let valColor = '#e2e8f0';
+          if (typeof val === 'string') valColor = '#34d399';
+          else if (typeof val === 'number') valColor = '#fbbf24';
+          else if (typeof val === 'boolean') valColor = '#c084fc';
+          else if (val === null || val === undefined) valColor = '#64748b';
+
+          if (!isObj || Object.keys(val).length === 0) {
+            return `
+              <div class="var-row">
+                <span style="color:#38bdf8; font-weight:700;">${escapeHtml(k)}:</span>
+                <span class="truncate" style="color:${valColor};" title="${escapeHtml(formatted)}">${escapeHtml(formatted)}</span>
+              </div>
+            `;
+          }
+
+          const children = Object.keys(val).slice(0, 12).map(ck => `
+            <div class="var-row" style="padding-left:14px; border-left:1px solid var(--border-subtle);">
+              <span style="color:var(--text-secondary);">${escapeHtml(ck)}:</span>
+              <span class="truncate" style="color:#e2e8f0;">${escapeHtml(serializeValue(val[ck], 2))}</span>
+            </div>
+          `).join('');
+
+          return `
+            <details open style="border-bottom:1px solid rgba(37,48,71,0.5); padding:4px 0;">
+              <summary class="var-row" style="cursor:pointer; border-bottom:none;">
+                <span style="color:#38bdf8; font-weight:700;">▸ ${escapeHtml(k)}</span>
+                <span style="color:var(--text-muted);">${Array.isArray(val) ? `Array(${val.length})` : '{…}'}</span>
+              </summary>
+              <div>${children}</div>
+            </details>
+          `;
+        }).join('');
+      }
+
+      function renderDrawerScopes() {
+        const file = getActiveFile();
+        const stack = state.callStack;
+        dom.stackCountLabel.textContent = stack.length;
+
+        if (stack.length === 0) {
+          dom.drawerSubtitle.textContent = `Frame: <idle> • ${window.HostWrap.meta.source}`;
+          dom.accCallStack.innerHTML = `<div style="color:var(--text-muted);">Not paused. Set a breakpoint or tap Step.</div>`;
+        } else {
+          const top = stack[stack.length - 1];
+          const disp = toDisplayLine(file, top.line);
+          dom.drawerSubtitle.textContent = `${top.fnName}() @ L${disp}`;
+          dom.accCallStack.innerHTML = stack.slice().reverse().map((frame, i) => {
+            const fDisp = toDisplayLine(file, frame.line);
+            return `
+              <button class="file-item-btn ${i === 0 ? 'selected' : ''}" onclick="window.__jumpToLine('${file ? file.id : ''}', ${fDisp})">
+                <span class="font-mono" style="font-weight:700;">${escapeHtml(frame.fnName)}()</span>
+                <span class="font-mono" style="color:var(--text-secondary); font-size:11px;">L${fDisp}</span>
+              </button>
+            `;
+          }).join('');
+        }
+
+        const topFrame = stack.length > 0 ? stack[stack.length - 1] : null;
+        const locals = topFrame ? topFrame.locals : {};
+        dom.localCountLabel.textContent = Object.keys(locals).length;
+        dom.accLocalScope.innerHTML = buildScopeTreeHtml(locals, 'No local variables in current frame.');
+
+        const globalsWithHost = {
+          ...state.globalVars,
+          HostWrap_meta: window.HostWrap.meta
+        };
+        dom.globalCountLabel.textContent = Object.keys(globalsWithHost).length;
+        dom.accGlobalScope.innerHTML = buildScopeTreeHtml(globalsWithHost, 'No user globals captured yet.');
+      }
+
+      function renderBreakpointsDrawer() {
+        const file = getActiveFile();
+        const bps = file && file.breakpoints ? Array.from(file.breakpoints).sort((a, b) => a - b) : [];
+        const lines = file && file.code ? file.code.split('\n') : [];
+        dom.bpCountLabel.textContent = bps.length;
+
+        if (bps.length === 0) {
+          dom.accBreakpoints.innerHTML = `<div style="color:var(--text-muted); font-size:11px;">No breakpoints in active file. Tap any line number in Code view.</div>`;
+          return;
+        }
+
+        dom.accBreakpoints.innerHTML = bps.map(localLine => {
+          const dispLine = toDisplayLine(file, localLine);
+          const snippet = (lines[localLine - 1] || '').trim() || '(blank)';
+          return `
+            <div class="flex items-center justify-between gap-2" style="padding:5px 0; border-bottom:1px solid rgba(37,48,71,0.5);">
+              <button class="flex items-center gap-2 min-w-0 flex-1" style="background:none; border:none; color:var(--text-primary); cursor:pointer; text-align:left;"
+                onclick="window.__jumpToLine('${file.id}', ${dispLine})">
+                <span class="status-dot" style="background:var(--accent-rose);"></span>
+                <span class="font-mono" style="color:#fda4af; font-weight:700;">L${dispLine}</span>
+                <span class="font-mono truncate" style="font-size:11px; color:var(--text-secondary);">${escapeHtml(snippet)}</span>
+              </button>
+              <button class="btn btn-sm" style="padding:0 7px;" onclick="window.__removeBp(${localLine})">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.__removeBp = function (localLine) {
+        const file = getActiveFile();
+        if (file && file.breakpoints) {
+          file.breakpoints.delete(localLine);
+          renderEditor();
+          renderProjectFiles();
+        }
+      };
+
+      function updateBadges() {
+        const file = getActiveFile();
+        const bpTotal = file && file.breakpoints ? file.breakpoints.size : 0;
+        if (state.execStatus === 'PAUSED') {
+          dom.burgerBadge.textContent = '!';
+          dom.burgerBadge.classList.remove('hidden');
+        } else if (bpTotal > 0) {
+          dom.burgerBadge.textContent = bpTotal;
+          dom.burgerBadge.classList.remove('hidden');
+        } else {
+          dom.burgerBadge.classList.add('hidden');
+        }
+      }
+
+      function updateDebuggerControls() {
+        const st = state.execStatus;
+        dom.statusText.textContent = st;
+        dom.statusDot.className = 'status-dot';
+
+        if (st === 'RUNNING') {
+          dom.statusDot.style.background = 'var(--accent-blue)';
+        } else if (st === 'PAUSED') {
+          dom.statusDot.classList.add('pulse-amber');
+        } else if (st === 'ERROR') {
+          dom.statusDot.style.background = 'var(--accent-rose)';
+        } else if (st === 'DONE') {
+          dom.statusDot.style.background = 'var(--accent-emerald)';
+        } else {
+          dom.statusDot.style.background = 'var(--text-muted)';
+        }
+
+        if (st === 'PAUSED') {
+          dom.btnRunLabel.textContent = 'Resume';
+          dom.btnRun.className = 'btn btn-resume';
+          dom.btnStep.disabled = false;
+        } else {
+          dom.btnRunLabel.textContent = 'Run';
+          dom.btnRun.className = 'btn btn-primary';
+          dom.btnStep.disabled = (st === 'RUNNING');
+        }
+
+        const file = getActiveFile();
+        if (st === 'PAUSED' && state.pausedLine) {
+          const disp = toDisplayLine(file, state.pausedLine);
+          dom.pausedBanner.classList.remove('hidden');
+          dom.pausedBannerText.textContent = state.pauseReason;
+          dom.linePill.textContent = `L${disp}`;
+          dom.linePill.classList.remove('hidden');
+          dom.replPrompt.textContent = `[L${disp}] >`;
+        } else {
+          dom.pausedBanner.classList.add('hidden');
+          dom.linePill.classList.add('hidden');
+          dom.replPrompt.textContent = '>';
+        }
+
+        dom.hostToolbarMeta.textContent = `Trap:${state.settings.strictTrap ? 'ON' : 'OFF'} • ${state.settings.latencyMs}ms`;
+        updateBadges();
+      }
+
+      function updateLibraryStatusIndicators() {
+        const isExternal = String(window.HostWrap.meta.source).startsWith('external');
+        dom.libSourcePill.textContent = isExternal ? 'EXTERNAL' : 'EMBEDDED';
+        dom.libSourcePill.className = `pill-badge ${isExternal ? 'pill-source-external' : 'pill-source-embedded'}`;
+        dom.drawerLibSource.textContent = window.HostWrap.meta.source;
+        dom.drawerExternalProbe.textContent = `./hostwrap.js (${window.__HOSTWRAP_EXTERNAL_STATUS__})`;
+        dom.drawerLibVersion.textContent = window.HostWrap.meta.version;
+      }
+
+      function downloadStandaloneHostWrapJs() {
+        const blob = new Blob([STANDALONE_HOSTWRAP_JS], { type: 'application/javascript;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'hostwrap.js';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded standalone hostwrap.js');
+      }
+
+      function copyLocalhostSnippet() {
+        const snippet = `<script src="./hostwrap.js"><\/script>\n<script>\n  // HostWrap automatically intercepts errors & exposes HostWrap.inspect()\n  HostWrap.info("Localhost app booted");\n<\/script>`;
+        const ta = document.createElement('textarea');
+        ta.value = snippet;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copied localhost <script> snippet');
+      }
+
+      // -----------------------------------------------------------------------
+      // L. VIEW SWITCHER & BURGER DRAWER CONTROLS
+      // -----------------------------------------------------------------------
+      function switchView(view) {
+        state.activeView = view;
+        [dom.tabConsole, dom.tabCode, dom.tabFiles, dom.tabSplit].forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === view);
+        });
+
+        dom.paneConsole.classList.add('hidden');
+        dom.paneCode.classList.add('hidden');
+        dom.paneFiles.classList.add('hidden');
+
+        if (view === 'console') {
+          dom.paneConsole.classList.remove('hidden');
+        } else if (view === 'code') {
+          dom.paneCode.classList.remove('hidden');
+          renderEditor();
+        } else if (view === 'files') {
+          dom.paneFiles.classList.remove('hidden');
+          renderProjectFiles();
+        } else if (view === 'split') {
+          dom.paneConsole.classList.remove('hidden');
+          dom.paneCode.classList.remove('hidden');
+          renderEditor();
+        }
+      }
+
+      function openDrawer() {
+        renderDrawerScopes();
+        renderBreakpointsDrawer();
+        updateLibraryStatusIndicators();
+        dom.drawerBackdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          dom.drawerBackdrop.classList.add('open');
+          dom.burgerDrawer.classList.add('open');
+        });
+      }
+
+      function closeDrawer() {
+        dom.drawerBackdrop.classList.remove('open');
+        dom.burgerDrawer.classList.remove('open');
+        setTimeout(() => dom.drawerBackdrop.classList.add('hidden'), 220);
+      }
+
+      // -----------------------------------------------------------------------
+      // M. EVENT WIRING
+      // -----------------------------------------------------------------------
+      dom.btnRun.addEventListener('click', () => resumeOrRun(false));
+      dom.btnStep.addEventListener('click', () => resumeOrRun(true));
+      dom.btnReset.addEventListener('click', () => resetRuntime(false));
+
+      dom.tabConsole.addEventListener('click', () => switchView('console'));
+      dom.tabCode.addEventListener('click', () => switchView('code'));
+      dom.tabFiles.addEventListener('click', () => switchView('files'));
+      dom.tabSplit.addEventListener('click', () => switchView('split'));
+
+      dom.btnOpenBurger.addEventListener('click', openDrawer);
+      dom.btnCloseDrawer.addEventListener('click', closeDrawer);
+      dom.drawerBackdrop.addEventListener('click', closeDrawer);
+      dom.btnQuickInspect.addEventListener('click', openDrawer);
+
+      document.querySelectorAll('.acc-header').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const panel = document.getElementById(btn.dataset.acc);
+          if (panel) panel.classList.toggle('hidden');
+        });
+      });
+
+      // Editor Input & Breakpoint Gutter
+      dom.codeTextarea.addEventListener('input', e => {
+        const file = getActiveFile();
+        if (file) {
+          file.code = e.target.value;
+          renderEditor();
+        }
+      });
+
+      dom.codeTextarea.addEventListener('keydown', e => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const s = dom.codeTextarea.selectionStart;
+          const end = dom.codeTextarea.selectionEnd;
+          const file = getActiveFile();
+          if (file) {
+            file.code = file.code.slice(0, s) + '  ' + file.code.slice(end);
+            dom.codeTextarea.value = file.code;
+            dom.codeTextarea.selectionStart = dom.codeTextarea.selectionEnd = s + 2;
+            renderEditor();
+          }
+        }
+      });
+
+      dom.editorGutter.addEventListener('click', e => {
+        const row = e.target.closest('.gutter-row');
+        const file = getActiveFile();
+        if (row && row.dataset.line && file && file.breakpoints) {
+          const lineNum = parseInt(row.dataset.line, 10);
+          if (file.breakpoints.has(lineNum)) file.breakpoints.delete(lineNum);
+          else file.breakpoints.add(lineNum);
+          renderEditor();
+          renderProjectFiles();
+        }
+      });
+
+      // File & Folder Upload Triggers
+      dom.inputLoadFiles.addEventListener('change', e => {
+        handleUploadedFileList(e.target.files, false);
+        e.target.value = '';
+      });
+
+      dom.inputLoadFolder.addEventListener('change', e => {
+        handleUploadedFileList(e.target.files, true);
+        e.target.value = '';
+      });
+
+      dom.btnQuickLoadHtml.addEventListener('click', () => dom.inputLoadFiles.click());
+      dom.btnQuickLoadFolder.addEventListener('click', () => dom.inputLoadFolder.click());
+
+      dom.btnRestoreSamples.addEventListener('click', () => {
+        resetRuntime(true);
+        loadSampleWorkspace();
+        showToast('Restored sample files');
+      });
+
+      dom.btnRunHtmlEntry.addEventListener('click', () => {
+        const htmlDoc = state.files.find(f => f.id === state.activeHtmlId);
+        if (!htmlDoc) return;
+        const firstScript = state.files.find(f => f.parentHtmlId === htmlDoc.id);
+        if (firstScript) {
+          selectProjectFile(firstScript.id, false);
+          runActiveFile(false);
+          switchView('console');
+        } else {
+          showToast('No inline <script> blocks found in this HTML file.');
+        }
+      });
+
+      dom.btnToggleHtmlDom.addEventListener('click', () => {
+        const htmlDoc = state.files.find(f => f.id === state.activeHtmlId);
+        if (htmlDoc) mountHtmlInSandbox(htmlDoc);
+        dom.htmlSandboxFrame.classList.toggle('hidden');
+      });
+
+      // Export & Copy Library Helpers
+      dom.btnExportLibFiles.addEventListener('click', downloadStandaloneHostWrapJs);
+      dom.btnDrawerDownloadLib.addEventListener('click', downloadStandaloneHostWrapJs);
+      dom.btnDrawerCopySnippet.addEventListener('click', copyLocalhostSnippet);
+
+      // Console & REPL Events
+      dom.logFilterSelect.addEventListener('change', e => {
+        state.logFilter = e.target.value;
+        renderConsoleLogs();
+      });
+
+      dom.btnClearLogs.addEventListener('click', () => {
+        state.logs = [];
+        renderConsoleLogs();
+      });
+
+      dom.btnReplRun.addEventListener('click', () => {
+        evaluateRepl(dom.replInput.value);
+        dom.replInput.value = '';
+      });
+
+      dom.replInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          evaluateRepl(dom.replInput.value);
+          dom.replInput.value = '';
+        } else if (e.key === 'ArrowUp' && state.replHistory.length > 0) {
+          state.replHistoryIndex = Math.max(0, state.replHistoryIndex - 1);
+          dom.replInput.value = state.replHistory[state.replHistoryIndex] || '';
+        }
+      });
+
+      dom.btnReplPrev.addEventListener('click', () => {
+        if (state.replHistory.length > 0) {
+          state.replHistoryIndex = Math.max(0, state.replHistoryIndex - 1);
+          dom.replInput.value = state.replHistory[state.replHistoryIndex] || '';
+          dom.replInput.focus();
+        }
+      });
+
+      // Settings Controls
+      dom.cfgStrictTrap.addEventListener('change', e => {
+        state.settings.strictTrap = e.target.checked;
+        window.HostWrap.configure({ strictTrap: e.target.checked });
+        updateDebuggerControls();
+      });
+
+      dom.cfgBreakOnError.addEventListener('change', e => {
+        state.settings.breakOnError = e.target.checked;
+      });
+
+      dom.cfgMountHtmlDom.addEventListener('change', e => {
+        state.settings.mountHtmlDom = e.target.checked;
+      });
+
+      dom.cfgLatencySlider.addEventListener('input', e => {
+        state.settings.latencyMs = parseInt(e.target.value, 10);
+        dom.cfgLatencyLabel.textContent = `${state.settings.latencyMs}ms`;
+        updateDebuggerControls();
+      });
+
+      // -----------------------------------------------------------------------
+      // N. BOOTSTRAP
+      // -----------------------------------------------------------------------
+      window.addEventListener('DOMContentLoaded', () => {
+        updateLibraryStatusIndicators();
+        loadSampleWorkspace();
+        updateDebuggerControls();
+        renderDrawerScopes();
+
+        if (window.innerWidth >= 820) {
+          switchView('split');
+        } else {
+          switchView('console');
+        }
+
+        appendConsoleLog('sys', [
+          `HostWrap v${window.HostWrap.meta.version} booted (${window.HostWrap.meta.source}).`,
+          'Tap "Run" to test breakpoint pausing & scope inspection, or open "Files" to load local HTML / folders or download hostwrap.js.'
+        ]);
+      });
+    })();
+  </script>
+</body>
+</html>
