@@ -1,5 +1,7 @@
-Here is a complete README.md for HostWrap, covering the mobile console debugger, external-first hostwrap.js loading with embedded fallback, HTML/folder loading, and localhost usage.
+
 # HostWrap
+
+![Hostwrap](InShot_20261209_182003277.gif)
 
 A mobile-first JavaScript console runtime, step debugger, and local HTML/folder inspector designed to simulate hosted execution with breakpoint control, console input, live code switching, and global/local scope inspection.
 
