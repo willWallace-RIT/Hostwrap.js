@@ -49,13 +49,11 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
 
-    /* Custom Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg-base); }
     ::-webkit-scrollbar-thumb { background: #2c3852; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #3e4e73; }
 
-    /* Utility Layout Classes */
     .hidden { display: none !important; }
     .flex { display: flex; }
     .flex-col { flex-direction: column; }
@@ -71,7 +69,6 @@
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .font-mono { font-family: var(--font-mono); }
 
-    /* Top Header */
     .app-header {
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border-subtle);
@@ -151,7 +148,6 @@
       background: var(--text-muted);
     }
 
-    /* Buttons (Mobile touch-friendly >= 38px height) */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -227,7 +223,6 @@
       box-shadow: 0 2px 6px rgba(244, 63, 94, 0.5);
     }
 
-    /* Segmented View Tabs */
     .tab-group {
       display: flex;
       background: var(--bg-base);
@@ -268,7 +263,6 @@
       color: #fff;
     }
 
-    /* Paused Debugger Banner */
     .paused-banner {
       background: rgba(245, 158, 11, 0.14);
       border-bottom: 1px solid rgba(245, 158, 11, 0.4);
@@ -294,7 +288,6 @@
       animation: pulseDot 1.1s infinite ease-in-out;
     }
 
-    /* Workspace Panes */
     .workspace-main {
       flex: 1;
       display: flex;
@@ -342,7 +335,6 @@
       border-color: var(--accent-blue);
     }
 
-    /* Console Output Stream */
     .console-stream {
       flex: 1;
       overflow-y: auto;
@@ -429,7 +421,6 @@
       overflow-x: auto;
     }
 
-    /* REPL Input Bar */
     .repl-bar {
       background: var(--bg-panel);
       border-top: 1px solid var(--border-subtle);
@@ -460,7 +451,6 @@
       outline: none;
     }
 
-    /* Synchronized Code Editor */
     .editor-scroll {
       position: relative;
       flex: 1;
@@ -580,16 +570,13 @@
     }
     .code-textarea::selection { background: rgba(56, 189, 248, 0.28); }
 
-    /* Syntax Tokens */
     .tok-kw { color: #c084fc; font-weight: 500; }
     .tok-fn { color: #60a5fa; }
     .tok-str { color: #34d399; }
     .tok-num { color: #fbbf24; }
     .tok-com { color: #64748b; font-style: italic; }
     .tok-bi { color: #38bdf8; }
-    .tok-tag { color: #f472b6; }
 
-    /* Files & HTML Project Explorer Pane */
     .files-pane-body {
       flex: 1;
       overflow-y: auto;
@@ -637,7 +624,6 @@
       margin-top: 8px;
     }
 
-    /* Slide-Over Burger Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -727,7 +713,6 @@
     }
     .var-row:last-child { border-bottom: none; }
 
-    /* Toast Notification (No alert() used anywhere) */
     .toast-box {
       position: fixed;
       bottom: 66px;
@@ -752,15 +737,11 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Responsive Split View Support */
     .desktop-only { display: none; }
     @media (min-width: 820px) {
       .desktop-only { display: inline-flex; }
     }
 
-    /* =====================================================================
-       VISUAL RUNTIME BROWSER MODE ("BROWSER WITHIN A BROWSER")
-       ===================================================================== */
     .browser-mode-shell {
       position: fixed;
       inset: 0;
@@ -780,7 +761,6 @@
       flex: 1;
     }
 
-    /* Minimized State: Two Floating Hamburgers */
     .browser-float-hamburgers {
       position: fixed;
       right: 16px;
@@ -840,7 +820,6 @@
       box-shadow: 0 2px 6px rgba(244, 63, 94, 0.6);
     }
 
-    /* Half-Screen Console Overlay inside Browser Mode */
     .browser-console-sheet {
       position: fixed;
       left: 0;
@@ -923,7 +902,6 @@
       min-height: 0;
     }
 
-    /* Texting-Style Upward-Expanding Eval Composer */
     .browser-chat-composer {
       padding: 8px 10px;
       border-top: 1px solid var(--border-subtle);
@@ -989,9 +967,7 @@
 </head>
 <body>
 
-  <!-- =====================================================================
-       1. EMBEDDED HOSTWRAP RUNTIME FACTORY (Zero-Dependency Fallback)
-       ===================================================================== -->
+  <!-- 1. EMBEDDED HOSTWRAP RUNTIME FACTORY -->
   <script id="hostwrap-embedded-core">
     (function (root) {
       'use strict';
@@ -1011,7 +987,7 @@
           env: options.env || 'prod-edge-v2',
           strictTrap: options.strictTrap !== undefined ? options.strictTrap : true,
           source: options.source || 'embedded',
-          version: '3.2.0'
+          version: '3.2.1'
         };
 
         function emit(eventType, payload) {
@@ -1085,9 +1061,7 @@
     })(window);
   </script>
 
-  <!-- =====================================================================
-       2. EXTERNAL-FIRST LIBRARY LOADER (Prioritizes ./hostwrap.js on localhost)
-       ===================================================================== -->
+  <!-- 2. EXTERNAL-FIRST LIBRARY LOADER -->
   <script>
     window.__HOSTWRAP_EXTERNAL_STATUS__ = 'probing';
   </script>
@@ -1116,9 +1090,7 @@
     })();
   </script>
 
-  <!-- =====================================================================
-       3. TOP DEBUGGER HEADER & NAVIGATION BAR
-       ===================================================================== -->
+  <!-- 3. TOP DEBUGGER HEADER & NAVIGATION BAR -->
   <header class="app-header">
     <div class="header-top-row">
       <div class="brand-box">
@@ -1154,7 +1126,6 @@
     </div>
 
     <div class="header-bottom-row">
-      <!-- Execution Transport Controls -->
       <div class="flex items-center gap-1-5">
         <button id="btnRun" type="button" class="btn btn-primary" title="Run or Resume Script">
           <svg width="13" height="13" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
@@ -1183,7 +1154,6 @@
         </button>
       </div>
 
-      <!-- View Switcher Tabs -->
       <div class="tab-group" role="tablist">
         <button id="tabConsole" type="button" class="view-tab active" data-view="console">
           <span>Console</span>
@@ -1210,17 +1180,18 @@
       <span class="status-dot pulse-amber shrink-0"></span>
       <span id="pausedBannerText" class="font-mono truncate" style="color: #fde68a;">Paused at line 1</span>
     </div>
-    <button id="btnQuickInspect" type="button" class="btn btn-sm" style="background: rgba(245,158,11,0.22); border-color: rgba(245,158,11,0.5); color: #fef3c7;">
-      Scopes
-    </button>
+    <div class="flex items-center gap-1-5 shrink-0">
+      <button id="btnGotoPaused" type="button" class="btn btn-sm" style="background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.5); color: #bae6fd;">
+        Goto
+      </button>
+      <button id="btnQuickInspect" type="button" class="btn btn-sm" style="background: rgba(245,158,11,0.22); border-color: rgba(245,158,11,0.5); color: #fef3c7;">
+        Scopes
+      </button>
+    </div>
   </div>
 
-  <!-- =====================================================================
-       4. MAIN MULTI-PANE WORKSPACE (CONSOLE | CODE | PROJECT FILES)
-       ===================================================================== -->
+  <!-- 4. MAIN MULTI-PANE WORKSPACE -->
   <main class="workspace-main">
-
-    <!-- PANE A: SIMULATED HOST CONSOLE & SCOPE REPL -->
     <section id="paneConsole" class="pane pane-border-right">
       <div class="sub-toolbar">
         <div class="flex items-center gap-1-5 truncate font-mono" style="color: var(--text-secondary);">
@@ -1251,7 +1222,6 @@
       </div>
     </section>
 
-    <!-- PANE B: INSTRUMENTED CODE EDITOR -->
     <section id="paneCode" class="pane pane-border-right hidden">
       <div class="sub-toolbar">
         <div class="flex items-center gap-2 min-w-0">
@@ -1276,7 +1246,6 @@
       </div>
     </section>
 
-    <!-- PANE C: HTML & LOCAL FOLDER PROJECT INSPECTOR -->
     <section id="paneFiles" class="pane hidden">
       <div class="sub-toolbar">
         <span style="font-weight: 700; color: #e2e8f0;">Project Workspace &amp; HTML Loader</span>
@@ -1284,11 +1253,10 @@
       </div>
 
       <div class="files-pane-body">
-        <!-- Upload / Folder Picker Card -->
         <div class="card-box">
           <div style="font-weight: 700; font-size: 13px; margin-bottom: 4px;">Load Local HTML or Project Folder</div>
           <p style="margin: 0 0 10px 0; font-size: 12px; color: var(--text-secondary); line-height: 1.45;">
-            Pick an <code style="color: #67e8f9;">.html</code> file to extract its inline <code style="color: #67e8f9;">&lt;script&gt;</code> blocks (preserving original line numbers), or load a local project folder to resolve linked <code style="color: #67e8f9;">&lt;script src="..."&gt;</code> and <code style="color: #67e8f9;">&lt;link href="..."&gt;</code> assets automatically.
+            Pick an <code style="color: #67e8f9;">.html</code> file to extract inline <code style="color: #67e8f9;">&lt;script&gt;</code> blocks with line offsets, or load a local folder to link <code style="color: #67e8f9;">&lt;script src="..."&gt;</code> and <code style="color: #67e8f9;">&lt;link href="..."&gt;</code> assets.
           </p>
 
           <div class="flex gap-2" style="flex-wrap: wrap;">
@@ -1311,7 +1279,6 @@
           </div>
         </div>
 
-        <!-- Loaded HTML Document & DOM Sandbox Preview Card -->
         <div id="htmlInspectorCard" class="card-box hidden">
           <div class="flex items-center justify-between gap-2" style="flex-wrap: wrap;">
             <div>
@@ -1329,7 +1296,6 @@
           <iframe id="htmlSandboxFrame" class="html-preview-frame hidden" sandbox="allow-scripts allow-same-origin" title="Loaded HTML Sandbox Preview"></iframe>
         </div>
 
-        <!-- Project File & Extracted Script Tree -->
         <div class="card-box">
           <div class="flex items-center justify-between">
             <span style="font-weight: 700; font-size: 13px;">Executable Scripts &amp; Extracted Blocks</span>
@@ -1338,7 +1304,6 @@
           <div id="projectFileList" style="margin-top: 6px;"></div>
         </div>
 
-        <!-- Standalone Library Export Card -->
         <div class="card-box">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -1354,12 +1319,9 @@
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- =====================================================================
-       5. SLIDE-OVER BURGER DRAWER (SCOPES, LIBRARY PRIORITY, BREAKPOINTS)
-       ===================================================================== -->
+  <!-- 5. SLIDE-OVER BURGER DRAWER -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
 
   <aside id="burgerDrawer" class="burger-drawer" aria-label="Debugger Scope & Runtime Drawer">
@@ -1374,8 +1336,6 @@
     </div>
 
     <div class="drawer-scroll">
-
-      <!-- SECTION 1: LIBRARY PRIORITY & LOCALHOST EXPORT -->
       <div class="acc-card">
         <button type="button" class="acc-header" data-acc="accLibInfo">
           <span class="flex items-center gap-2">
@@ -1395,7 +1355,7 @@
           </div>
           <div class="var-row">
             <span style="color: var(--text-secondary);">Version:</span>
-            <span id="drawerLibVersion" style="color: #fbbf24;">3.2.0</span>
+            <span id="drawerLibVersion" style="color: #fbbf24;">3.2.1</span>
           </div>
           <div class="flex gap-2" style="margin-top: 10px;">
             <button id="btnDrawerDownloadLib" type="button" class="btn btn-primary btn-sm flex-1">Download hostwrap.js</button>
@@ -1404,7 +1364,6 @@
         </div>
       </div>
 
-      <!-- SECTION 2: CALL STACK -->
       <div class="acc-card">
         <button type="button" class="acc-header" data-acc="accCallStack">
           <span class="flex items-center gap-2">
@@ -1418,7 +1377,6 @@
         </div>
       </div>
 
-      <!-- SECTION 3: LOCAL SCOPE -->
       <div class="acc-card">
         <button type="button" class="acc-header" data-acc="accLocalScope">
           <span class="flex items-center gap-2">
@@ -1432,7 +1390,6 @@
         </div>
       </div>
 
-      <!-- SECTION 4: GLOBAL SCOPE -->
       <div class="acc-card">
         <button type="button" class="acc-header" data-acc="accGlobalScope">
           <span class="flex items-center gap-2">
@@ -1446,7 +1403,6 @@
         </div>
       </div>
 
-      <!-- SECTION 5: BREAKPOINTS -->
       <div class="acc-card">
         <button type="button" class="acc-header" data-acc="accBreakpoints">
           <span class="flex items-center gap-2">
@@ -1458,7 +1414,6 @@
         <div id="accBreakpoints" class="acc-body"></div>
       </div>
 
-      <!-- SECTION 6: WRAPPER SANDBOX SETTINGS -->
       <div class="acc-card">
         <button type="button" class="acc-header" data-acc="accSettings">
           <span class="flex items-center gap-2">
@@ -1489,18 +1444,13 @@
           </div>
         </div>
       </div>
-
     </div>
   </aside>
 
-  <!-- TOAST MESSAGE BOX -->
   <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
 
-  <!-- =====================================================================
-       5B. FULL-VIEWPORT VISUAL RUNTIME BROWSER MODE ("BROWSER WITHIN A BROWSER")
-       ===================================================================== -->
+  <!-- 5B. FULL-VIEWPORT VISUAL RUNTIME BROWSER MODE -->
   <section id="browserModeShell" class="browser-mode-shell hidden" aria-label="Visual Runtime Browser">
-    <!-- Live Visual Runtime Viewport (DOM, Canvas, WebGL, Interactive UI) -->
     <iframe
       id="visualBrowserFrame"
       class="browser-viewport-frame"
@@ -1508,7 +1458,6 @@
       title="HostWrap Visual Runtime Viewport"
     ></iframe>
 
-    <!-- Minimized State: Two Floating Hamburgers (1: Raise Console, 2: Refresh Browser) -->
     <div id="browserFloatHamburgers" class="browser-float-hamburgers">
       <button id="btnHbRaiseConsole" type="button" class="browser-hb-btn" title="Raise Console & Error Reader" aria-label="Raise Console">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
@@ -1524,10 +1473,8 @@
       </button>
     </div>
 
-    <!-- Half-Screen Console Overlay (Docked Hamburgers + Pause, Refresh, Expand, Close + Texting Eval) -->
     <div id="browserConsoleSheet" class="browser-console-sheet" role="dialog" aria-label="Runtime Error Console">
       <div class="browser-sheet-header">
-        <!-- Both Hamburgers Docked Inside the Console Header -->
         <div class="browser-docked-hamburgers">
           <button id="btnDockedHbToggle" type="button" class="browser-dock-btn" title="Minimize Console" aria-label="Minimize Console">
             <svg width="17" height="17" fill="none" stroke="#38bdf8" stroke-width="2.3" viewBox="0 0 24 24">
@@ -1541,7 +1488,6 @@
           </button>
         </div>
 
-        <!-- Minimal Action Set: Pause, Refresh, Expand, Close -->
         <div class="browser-sheet-actions">
           <button id="btnBrowserPause" type="button" class="btn btn-sm" style="color: #fcd34d;" title="Pause or Resume Runtime">
             <span id="btnBrowserPauseLabel">Pause</span>
@@ -1558,10 +1504,8 @@
         </div>
       </div>
 
-      <!-- Minimal Error & Runtime Log Stream -->
       <div id="browserConsoleStream" class="browser-sheet-stream"></div>
 
-      <!-- Texting-Style Upward-Expanding Eval Input -->
       <div class="browser-chat-composer">
         <div class="browser-chat-pill">
           <textarea
@@ -1584,15 +1528,11 @@
     </div>
   </section>
 
-  <!-- =====================================================================
-       6. APPLICATION CONTROLLER, HTML/FOLDER PARSER & STEP-DEBUGGER ENGINE
-       ===================================================================== -->
+  <!-- 6. APPLICATION CONTROLLER, LINE CORRECTOR & STEP-DEBUGGER ENGINE -->
   <script>
     (function () {
       'use strict';
 
-      // Global no-op fallback for __rt so delayed game callbacks, animation frames,
-      // timers, or DOM event listeners never throw "ReferenceError: __rt is not defined".
       const NOOP_RT = {
         currentLine: 1,
         enterFrame() {},
@@ -1601,14 +1541,8 @@
       };
       window.__rt = NOOP_RT;
 
-      // -----------------------------------------------------------------------
-      // A. STANDALONE EXPORTABLE `hostwrap.js` SOURCE TEMPLATE
-      // -----------------------------------------------------------------------
       const STANDALONE_HOSTWRAP_JS = `/**
- * hostwrap.js v3.2.0 — Standalone Localhost & Edge Wrapper Runtime Library
- * Drop this file into your localhost project folder. When loaded before your
- * scripts (or alongside HostWrap Inspector), window.HostWrap automatically
- * overrides the embedded fallback runtime.
+ * hostwrap.js v3.2.1 — Standalone Localhost & Edge Wrapper Runtime Library
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -1637,7 +1571,7 @@
     env: options.env || 'localhost-dev',
     strictTrap: options.strictTrap !== undefined ? options.strictTrap : true,
     source: options.source || 'external (./hostwrap.js)',
-    version: '3.2.0'
+    version: '3.2.1'
   };
 
   function emit(eventType, payload) {
@@ -1711,9 +1645,6 @@
 }));
 `;
 
-      // -----------------------------------------------------------------------
-      // B. BUILT-IN SAMPLE SCRIPTS & INTERACTIVE VISUAL HTML DEMO
-      // -----------------------------------------------------------------------
       const SAMPLE_FILES = [
         {
           id: 'sample-visual-html',
@@ -1897,9 +1828,6 @@ console.info("Finished batch. Peak =", highest);`
         }
       ];
 
-      // -----------------------------------------------------------------------
-      // C. APPLICATION STATE
-      // -----------------------------------------------------------------------
       const state = {
         files: [],
         activeFileId: null,
@@ -1908,6 +1836,7 @@ console.info("Finished batch. Peak =", highest);`
         execStatus: 'IDLE',
         pausedLine: null,
         errorLine: null,
+        lastInnerLine: 1,
         pauseReason: '',
         stepMode: false,
         resumeResolver: null,
@@ -1944,7 +1873,151 @@ console.info("Finished batch. Peak =", highest);`
       }
 
       // -----------------------------------------------------------------------
-      // D. DOM CACHE
+      // LINE-NUMBER CORRECTOR, BOUNDS GUARD & INNER-CODE STACK RESOLVER
+      // -----------------------------------------------------------------------
+      function getLoadedCodeLineCount(file) {
+        if (!file || typeof file.code !== 'string') return 1;
+        return Math.max(1, file.code.split('\n').length);
+      }
+
+      function clampInnerLine(rawLine, loadedLineCount, preambleLines = 0, inlineOffset = 0) {
+        const n = Math.max(1, Number.isFinite(loadedLineCount) ? Math.trunc(loadedLineCount) : 1);
+        if (rawLine === null || rawLine === undefined || rawLine === '') return null;
+        const parsed = Number(rawLine);
+        if (!Number.isFinite(parsed)) return null;
+        const localLine = Math.trunc(parsed) - (Number(preambleLines) || 0) + (Number(inlineOffset) || 0);
+        if (localLine < 1 || localLine > n) return null;
+        return localLine;
+      }
+
+      function snapToExecutableLine(localLine, loadedLineCount, executableSet = null) {
+        const n = Math.max(1, Number.isFinite(loadedLineCount) ? Math.trunc(loadedLineCount) : 1);
+        if (localLine === null || localLine === undefined || !Number.isFinite(Number(localLine))) return null;
+        const clamped = Math.min(n, Math.max(1, Math.trunc(Number(localLine))));
+        if (!executableSet || !(executableSet instanceof Set) || executableSet.size === 0) {
+          return clamped;
+        }
+        if (executableSet.has(clamped)) return clamped;
+        for (let k = clamped + 1; k <= n; k++) {
+          if (executableSet.has(k)) return k;
+        }
+        for (let k = clamped - 1; k >= 1; k--) {
+          if (executableSet.has(k)) return k;
+        }
+        return clamped;
+      }
+
+      function resolveErrorAttribution(err, file, rawLineHint = null, preambleLines = 0) {
+        const lineCount = getLoadedCodeLineCount(file);
+        const stackText = err && typeof err.stack === 'string' ? err.stack : '';
+        const stackMatch = stackText.match(/(?:<anonymous>|[^\s()]+):(\d+):\d+/);
+        const stackLine = stackMatch ? parseInt(stackMatch[1], 10) : null;
+        const rawLine = rawLineHint !== null && rawLineHint !== undefined ? rawLineHint : stackLine;
+        const localLine = clampInnerLine(rawLine, lineCount, preambleLines, 0);
+
+        const looksLikeHostWrap =
+          (err && err.name === 'HostWrapperError' && /ERR_HOSTWRAP|ERR_WRAPPER|ERR_INTERNAL/i.test(err.code || err.message || '')) ||
+          /hostwrap\s+internal|__rt\.|instrumentScript|gotoInnerPauseLine/i.test(stackText);
+
+        if (looksLikeHostWrap || localLine === null) {
+          return {
+            origin: 'hostwrap',
+            localLine: null,
+            displayLine: null,
+            reason: localLine === null
+              ? `Line ${rawLine ?? '?'} is outside loaded code bounds (1..${lineCount}) — attributed to HostWrap.`
+              : 'Attributed to HostWrap wrapper code.'
+          };
+        }
+
+        return {
+          origin: 'loaded-code',
+          localLine,
+          displayLine: toDisplayLine(file, localLine),
+          reason: `Mapped to ${file ? file.name : 'script'} line ${toDisplayLine(file, localLine)}.`
+        };
+      }
+
+      function resolveInnerPauseTarget(file, options = {}) {
+        const lineCount = getLoadedCodeLineCount(file);
+        const preambleLines = Number(options.preambleLines) || 0;
+        const stack = Array.isArray(state.callStack) ? state.callStack : [];
+
+        for (let i = stack.length - 1; i >= 0; i--) {
+          const frame = stack[i];
+          if (!frame || frame.isHostWrap || frame.isWrapper) continue;
+          const validLine = clampInnerLine(frame.line, lineCount, preambleLines, 0);
+          if (validLine !== null) {
+            return {
+              line: validLine,
+              frame,
+              source: 'stack-inner-frame'
+            };
+          }
+        }
+
+        const candidateLine = clampInnerLine(options.candidateLine, lineCount, preambleLines, 0);
+        if (candidateLine !== null) {
+          return {
+            line: candidateLine,
+            frame: null,
+            source: 'candidate-inner-line'
+          };
+        }
+
+        const fallback = clampInnerLine(state.lastInnerLine, lineCount, 0, 0)
+          ?? Math.min(lineCount, Math.max(1, Number(state.lastInnerLine) || 1));
+
+        return {
+          line: fallback,
+          frame: null,
+          source: 'last-inner-fallback'
+        };
+      }
+
+      function gotoPausedLine({ revealCodePane = true, focusCaret = false } = {}) {
+        const file = getActiveFile();
+        if (!file) return null;
+
+        const target = resolveInnerPauseTarget(file, {
+          candidateLine: state.pausedLine || state.errorLine
+        });
+
+        state.pausedLine = target.line;
+        state.lastInnerLine = target.line;
+
+        if (revealCodePane && state.activeView !== 'split' && state.activeView !== 'code') {
+          switchView(window.innerWidth >= 820 ? 'split' : 'code');
+        }
+
+        renderEditor();
+
+        const textarea = dom.codeTextarea;
+        const scroller = dom.editorScroll;
+        if (!textarea || !scroller) return target.line;
+
+        const lines = textarea.value.split('\n');
+        const line = Math.min(Math.max(1, target.line), Math.max(1, lines.length));
+
+        let caretIndex = 0;
+        for (let i = 0; i < line - 1; i++) {
+          caretIndex += lines[i].length + 1;
+        }
+
+        if (focusCaret) {
+          textarea.focus({ preventScroll: true });
+        }
+        textarea.setSelectionRange(caretIndex, caretIndex);
+
+        const lineHeight = 22;
+        const targetTop = Math.max(0, (line - 1) * lineHeight - scroller.clientHeight * 0.35);
+        scroller.scrollTo({ top: targetTop, behavior: 'smooth' });
+        updateDebuggerControls();
+        return line;
+      }
+
+      // -----------------------------------------------------------------------
+      // DOM CACHE
       // -----------------------------------------------------------------------
       const dom = {
         libSourcePill: document.getElementById('libSourcePill'),
@@ -1968,6 +2041,7 @@ console.info("Finished batch. Peak =", highest);`
         filesCountPill: document.getElementById('filesCountPill'),
         pausedBanner: document.getElementById('pausedBanner'),
         pausedBannerText: document.getElementById('pausedBannerText'),
+        btnGotoPaused: document.getElementById('btnGotoPaused'),
         btnQuickInspect: document.getElementById('btnQuickInspect'),
         paneConsole: document.getElementById('paneConsole'),
         paneCode: document.getElementById('paneCode'),
@@ -2047,9 +2121,6 @@ console.info("Finished batch. Peak =", highest);`
         btnBrowserEvalSend: document.getElementById('btnBrowserEvalSend')
       };
 
-      // -----------------------------------------------------------------------
-      // E. TOAST & VALUE SERIALIZATION HELPERS
-      // -----------------------------------------------------------------------
       let toastTimer = null;
       function showToast(msg) {
         dom.toastBox.textContent = msg;
@@ -2102,7 +2173,7 @@ console.info("Finished batch. Peak =", highest);`
       }
 
       // -----------------------------------------------------------------------
-      // F. HTML PARSER & FOLDER PROJECT LOADER
+      // HTML PARSER & FOLDER PROJECT LOADER
       // -----------------------------------------------------------------------
       function parseHtmlDocument(htmlFileId, fileName, filePath, rawHtml) {
         const extractedScripts = [];
@@ -2127,11 +2198,7 @@ console.info("Finished batch. Peak =", highest);`
 
           if (srcVal) {
             const isHostWrap = /hostwrap\.js(?:[?#]|$)/i.test(srcVal);
-            const refObj = {
-              src: srcVal,
-              line: lineOffset + 1,
-              isHostWrap
-            };
+            const refObj = { src: srcVal, line: lineOffset + 1, isHostWrap };
             linkedSrcs.push(refObj);
             scriptOrder.push({ kind: 'external', ...refObj });
           } else if (
@@ -2236,10 +2303,7 @@ console.info("Finished batch. Peak =", highest);`
             const lower = file.name.toLowerCase();
 
             if (relPath.includes('node_modules/') || relPath.includes('.git/')) continue;
-
-            if (lower === 'hostwrap.js') {
-              detectedExternalHostWrap = true;
-            }
+            if (lower === 'hostwrap.js') detectedExternalHostWrap = true;
 
             if (lower.endsWith('.html') || lower.endsWith('.htm')) {
               const text = await file.text();
@@ -2311,15 +2375,13 @@ console.info("Finished batch. Peak =", highest);`
 
           if (firstHtmlId) {
             state.activeHtmlId = firstHtmlId;
-            const targetId = firstHtmlEntryScriptId || firstHtmlId;
-            selectProjectFile(targetId, false);
+            selectProjectFile(firstHtmlEntryScriptId || firstHtmlId, false);
           } else {
-            const targetFileId = firstExecutableId || importedEntries[0].id;
-            selectProjectFile(targetFileId, false);
+            selectProjectFile(firstExecutableId || importedEntries[0].id, false);
           }
 
           if (detectedExternalHostWrap) {
-            appendConsoleLog('sys', ['Detected external hostwrap.js inside loaded folder! Localhost external priority verified.']);
+            appendConsoleLog('sys', ['Detected external hostwrap.js inside loaded folder.']);
           }
 
           renderProjectFiles();
@@ -2377,7 +2439,7 @@ console.info("Finished batch. Peak =", highest);`
       }
 
       // -----------------------------------------------------------------------
-      // G. CONSOLE LOGGING & RENDERING
+      // CONSOLE LOGGING & RENDERING
       // -----------------------------------------------------------------------
       function appendConsoleLog(level, args, meta = {}) {
         const text = args.map(a => serializeValue(a, 0)).join(' ');
@@ -2459,16 +2521,23 @@ console.info("Finished batch. Peak =", highest);`
           selectProjectFile(fileId, false);
         }
         const active = getActiveFile();
-        const localLine = Math.max(1, displayLine - (active?.lineOffset || 0));
+        const lineCount = getLoadedCodeLineCount(active);
+        const rawLocal = displayLine - (active && active.lineOffset ? active.lineOffset : 0);
+        const localLine = clampInnerLine(rawLocal, lineCount, 0, 0)
+          ?? clampInnerLine(state.lastInnerLine, lineCount, 0, 0)
+          ?? 1;
+
+        state.pausedLine = localLine;
+        state.lastInnerLine = localLine;
         if (state.activeView === 'console' || state.activeView === 'files') {
-          switchView('code');
+          switchView(window.innerWidth >= 820 ? 'split' : 'code');
         }
         closeDrawer();
-        dom.editorScroll.scrollTo({ top: Math.max(0, (localLine - 4) * 22), behavior: 'smooth' });
+        gotoPausedLine({ revealCodePane: true, focusCaret: false });
       };
 
       // -----------------------------------------------------------------------
-      // H. SYNTAX HIGHLIGHTING & EDITOR GUTTER
+      // SYNTAX HIGHLIGHTING & EDITOR GUTTER
       // -----------------------------------------------------------------------
       function highlightCode(source) {
         const regex = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|throw|try|catch|finally|new|typeof|instanceof|async|await|true|false|null|undefined)\b|\b(console|HostWrap|HostWrapper|HostWrapperError|document|window|Math|JSON|Object|Array|String|Number|Error)\b|\b(\d+(?:\.\d+)?)\b|\b([a-zA-Z_$][\w$]*)(?=\s*\()/g;
@@ -2542,7 +2611,7 @@ console.info("Finished batch. Peak =", highest);`
       }
 
       // -----------------------------------------------------------------------
-      // I. INSTRUMENTED STEP-DEBUGGER ENGINE (SAFE __rt & GAME-LOOP COMPATIBLE)
+      // INSTRUMENTED STEP-DEBUGGER ENGINE
       // -----------------------------------------------------------------------
       function stripStringsAndComments(line, scanState) {
         let out = '';
@@ -2588,9 +2657,7 @@ console.info("Finished batch. Peak =", highest);`
             continue;
           }
 
-          if (ch === '/' && next === '/') {
-            break;
-          }
+          if (ch === '/' && next === '/') break;
           if (ch === '/' && next === '*') {
             scanState.inBlockComment = true;
             i += 2;
@@ -2619,6 +2686,7 @@ console.info("Finished batch. Peak =", highest);`
         const lines = rawSource.split('\n');
         const scanState = { inBlockComment: false, inString: null, templateDepth: 0 };
         const cleanLines = lines.map(line => stripStringsAndComments(line, scanState));
+        const instrumentedLines = new Set();
 
         const declaredFns = new Set();
         let preDepth = 0;
@@ -2651,7 +2719,7 @@ console.info("Finished batch. Peak =", highest);`
 
         const RT_REF = '(typeof __rt !== "undefined" ? __rt : window.__rt)';
 
-        return lines.map((line, idx) => {
+        const code = lines.map((line, idx) => {
           const lineNum = idx + 1;
           const clean = cleanLines[idx];
           const trimmed = clean.trim();
@@ -2782,8 +2850,11 @@ console.info("Finished batch. Peak =", highest);`
             return transformed;
           }
 
+          instrumentedLines.add(lineNum);
           return `await ${RT_REF}.step(${lineNum}, ${localCap}, ${globalCap}, (__e) => eval(__e)); ` + transformed;
         }).join('\n');
+
+        return { code, instrumentedLines };
       }
 
       function resolveLinkedAssetFile(srcPath, excludeIds = new Set()) {
@@ -2921,16 +2992,19 @@ console.info("Finished batch. Peak =", highest);`
           }
         }
 
+        const lineCount = getLoadedCodeLineCount(file);
         const token = ++state.runToken;
         state.execStatus = 'RUNNING';
         state.pausedLine = null;
         state.errorLine = null;
+        state.lastInnerLine = 1;
         state.pauseReason = '';
         state.stepMode = stepImmediately;
         state.callStack = [{
           id: 'frame-global',
           fnName: '<global>',
           line: 1,
+          isHostWrap: false,
           locals: {},
           evalFn: (expr) => eval(expr)
         }];
@@ -2939,19 +3013,40 @@ console.info("Finished batch. Peak =", highest);`
         renderEditor();
 
         appendConsoleLog('sys', [
-          `Running "${file.name}" via HostWrap [${window.HostWrap.meta.source}]`
+          `Running "${file.name}" (${lineCount} lines) via HostWrap [${window.HostWrap.meta.source}]`
         ], { fileId: file.id });
+
+        let instrumentedResult = { code: file.code || '', instrumentedLines: new Set() };
+        try {
+          instrumentedResult = instrumentScript(file.code || '');
+        } catch (instErr) {
+          appendConsoleLog('warn', [
+            `Line-stepper bypassed for "${file.name}" (${instErr.message}). Running in direct HostWrap trap mode.`
+          ], { fileId: file.id });
+        }
+
+        const effectiveBreakpoints = new Set();
+        if (file.breakpoints && file.breakpoints.size > 0) {
+          file.breakpoints.forEach(rawBp => {
+            const validLocal = clampInnerLine(rawBp, lineCount, 0, 0);
+            if (validLocal !== null) {
+              const snapped = snapToExecutableLine(validLocal, lineCount, instrumentedResult.instrumentedLines);
+              if (snapped !== null) effectiveBreakpoints.add(snapped);
+            }
+          });
+        }
 
         const offHostEvents = window.HostWrap.onEvent((evt, payload) => {
           if (token !== state.runToken) return;
+          const safeLine = clampInnerLine(rt.currentLine, lineCount, 0, 0) ?? state.lastInnerLine;
           if (evt === 'log') {
             appendConsoleLog(payload.level, payload.args, {
-              line: toDisplayLine(file, rt.currentLine),
+              line: toDisplayLine(file, safeLine),
               fileId: file.id
             });
           } else if (evt === 'inspect') {
             appendConsoleLog('info', [`[inspect] ${payload.label}:`, payload.scopeSnapshot], {
-              line: toDisplayLine(file, rt.currentLine),
+              line: toDisplayLine(file, safeLine),
               fileId: file.id
             });
           }
@@ -2961,11 +3056,14 @@ console.info("Finished batch. Peak =", highest);`
           currentLine: 1,
           enterFrame(fnName, line, capLocals, evalFn) {
             if (token !== state.runToken) return;
-            this.currentLine = line;
+            const validLine = clampInnerLine(line, lineCount, 0, 0) ?? state.lastInnerLine;
+            this.currentLine = validLine;
+            state.lastInnerLine = validLine;
             state.callStack.push({
               id: 'f-' + state.callStack.length + '-' + Date.now(),
               fnName,
-              line,
+              line: validLine,
+              isHostWrap: false,
               locals: capLocals ? capLocals() : {},
               evalFn
             });
@@ -2978,11 +3076,16 @@ console.info("Finished batch. Peak =", highest);`
           },
           async step(line, capLocals, capGlobals, evalFn) {
             if (token !== state.runToken) throw new Error('__ABORT__');
-            this.currentLine = line;
+            const validLine = clampInnerLine(line, lineCount, 0, 0);
+            if (validLine === null) return;
+
+            this.currentLine = validLine;
+            state.lastInnerLine = validLine;
 
             const top = state.callStack[state.callStack.length - 1];
             if (top) {
-              top.line = line;
+              top.line = validLine;
+              top.isHostWrap = false;
               top.locals = capLocals ? capLocals() : {};
               top.evalFn = evalFn;
             }
@@ -2993,15 +3096,22 @@ console.info("Finished batch. Peak =", highest);`
               if (token !== state.runToken) throw new Error('__ABORT__');
             }
 
-            const hitBp = file.breakpoints && file.breakpoints.has(line);
+            const hitBp = effectiveBreakpoints.has(validLine) || (file.breakpoints && file.breakpoints.has(validLine));
             if (hitBp || state.stepMode) {
-              const dispLine = toDisplayLine(file, line);
+              const resolved = resolveInnerPauseTarget(file, { candidateLine: validLine });
+              const pauseLocal = resolved.line;
+              const dispLine = toDisplayLine(file, pauseLocal);
+
               state.execStatus = 'PAUSED';
-              state.pausedLine = line;
-              state.pauseReason = hitBp ? `Breakpoint at line ${dispLine}` : `Stepped to line ${dispLine}`;
+              state.pausedLine = pauseLocal;
+              state.lastInnerLine = pauseLocal;
+              state.pauseReason = hitBp
+                ? `Breakpoint at line ${dispLine}`
+                : `Stepped to line ${dispLine}`;
+
               updateDebuggerControls();
-              renderEditor();
               renderDrawerScopes();
+              gotoPausedLine({ revealCodePane: true, focusCaret: false });
 
               await new Promise(resolve => { state.resumeResolver = resolve; });
               if (token !== state.runToken) throw new Error('__ABORT__');
@@ -3017,10 +3127,10 @@ console.info("Finished batch. Peak =", highest);`
         window.__rt = rt;
 
         const sandboxConsole = {
-          log: (...args) => appendConsoleLog('log', args, { line: toDisplayLine(file, rt.currentLine), fileId: file.id }),
-          info: (...args) => appendConsoleLog('info', args, { line: toDisplayLine(file, rt.currentLine), fileId: file.id }),
-          warn: (...args) => appendConsoleLog('warn', args, { line: toDisplayLine(file, rt.currentLine), fileId: file.id }),
-          error: (...args) => appendConsoleLog('error', args, { line: toDisplayLine(file, rt.currentLine), fileId: file.id })
+          log: (...args) => appendConsoleLog('log', args, { line: toDisplayLine(file, state.lastInnerLine), fileId: file.id }),
+          info: (...args) => appendConsoleLog('info', args, { line: toDisplayLine(file, state.lastInnerLine), fileId: file.id }),
+          warn: (...args) => appendConsoleLog('warn', args, { line: toDisplayLine(file, state.lastInnerLine), fileId: file.id }),
+          error: (...args) => appendConsoleLog('error', args, { line: toDisplayLine(file, state.lastInnerLine), fileId: file.id })
         };
 
         const trackedSetTimeout = (fn, ms, ...args) => {
@@ -3098,18 +3208,13 @@ console.info("Finished batch. Peak =", highest);`
         let usingFallbackRunner = false;
 
         try {
-          const instrumented = instrumentScript(file.code || '');
           runner = new AsyncFn(
             '__rt', 'console', 'HostWrap', 'HostWrapper', 'HostWrapperError', 'document',
             'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame',
-            instrumented
+            instrumentedResult.code
           );
         } catch (instErr) {
           usingFallbackRunner = true;
-          appendConsoleLog('warn', [
-            `Line-stepper bypassed for "${file.name}" (${instErr.message}). Running in direct HostWrap trap mode.`
-          ], { fileId: file.id });
-
           try {
             runner = new AsyncFn(
               '__rt', 'console', 'HostWrap', 'HostWrapper', 'HostWrapperError', 'document',
@@ -3120,7 +3225,12 @@ console.info("Finished batch. Peak =", highest);`
             offHostEvents();
             if (window.__rt === rt) window.__rt = NOOP_RT;
             state.execStatus = 'ERROR';
-            appendConsoleLog('error', [`SyntaxError: ${rawSynErr.message}`], { fileId: file.id });
+            const attr = resolveErrorAttribution(rawSynErr, file, rt.currentLine, 0);
+            const prefix = attr.origin === 'hostwrap' ? '[HostWrap SyntaxError]' : 'SyntaxError';
+            appendConsoleLog('error', [`${prefix}: ${rawSynErr.message}`], {
+              fileId: file.id,
+              line: attr.displayLine
+            });
             updateDebuggerControls();
             return;
           }
@@ -3149,28 +3259,44 @@ console.info("Finished batch. Peak =", highest);`
         } catch (err) {
           if (err && err.message === '__ABORT__') return;
 
-          const errLocalLine = rt.currentLine || 1;
-          const errDispLine = toDisplayLine(file, errLocalLine);
-          state.errorLine = errLocalLine;
+          const attr = resolveErrorAttribution(err, file, rt.currentLine || state.lastInnerLine, 0);
+          const resolvedPause = resolveInnerPauseTarget(file, {
+            candidateLine: attr.localLine ?? state.lastInnerLine
+          });
+
+          state.errorLine = attr.localLine;
+          state.lastInnerLine = resolvedPause.line;
 
           const stackLines = state.callStack.slice().reverse()
-            .map(f => `    at ${f.fnName} (${file.name}:${toDisplayLine(file, f.line)}:1)`)
+            .filter(f => !f.isHostWrap)
+            .map(f => {
+              const fLocal = clampInnerLine(f.line, lineCount, 0, 0) ?? resolvedPause.line;
+              return `    at ${f.fnName} (${file.name}:${toDisplayLine(file, fLocal)}:1)`;
+            })
             .join('\n');
+
           const stackText = `${err.name || 'Error'}: ${err.message}\n${stackLines}\n    at HostWrap.sandboxInvoke (${window.HostWrap.meta.source})`;
 
-          appendConsoleLog('error', [
-            state.settings.strictTrap
-              ? `[TRAPPED] ${err.name}: ${err.message}`
-              : `Uncaught ${err.name}: ${err.message}`
-          ], { line: errDispLine, stack: stackText, fileId: file.id });
+          const labelPrefix = attr.origin === 'hostwrap'
+            ? `[HostWrap Error] ${err.name || 'Error'}: ${err.message}`
+            : (state.settings.strictTrap ? `[TRAPPED] ${err.name}: ${err.message}` : `Uncaught ${err.name}: ${err.message}`);
+
+          appendConsoleLog('error', [labelPrefix], {
+            line: attr.displayLine,
+            stack: stackText,
+            fileId: file.id
+          });
 
           if (state.settings.breakOnError) {
             state.execStatus = 'PAUSED';
-            state.pausedLine = errLocalLine;
-            state.pauseReason = `Trapped ${err.name} at line ${errDispLine}`;
+            state.pausedLine = resolvedPause.line;
+            state.pauseReason = attr.origin === 'hostwrap'
+              ? `HostWrap Error (paused at inner L${toDisplayLine(file, resolvedPause.line)})`
+              : `Trapped ${err.name} at line ${toDisplayLine(file, resolvedPause.line)}`;
+
             updateDebuggerControls();
-            renderEditor();
             renderDrawerScopes();
+            gotoPausedLine({ revealCodePane: true, focusCaret: false });
 
             await new Promise(resolve => { state.resumeResolver = resolve; });
             if (token !== state.runToken) return;
@@ -3211,6 +3337,7 @@ console.info("Finished batch. Peak =", highest);`
         state.execStatus = 'IDLE';
         state.pausedLine = null;
         state.errorLine = null;
+        state.lastInnerLine = 1;
         state.pauseReason = '';
         state.stepMode = false;
         state.callStack = [];
@@ -3222,7 +3349,7 @@ console.info("Finished batch. Peak =", highest);`
       }
 
       // -----------------------------------------------------------------------
-      // I2. VISUAL RUNTIME BROWSER MODE ("BROWSER WITHIN A BROWSER")
+      // VISUAL RUNTIME BROWSER MODE ("BROWSER WITHIN A BROWSER")
       // -----------------------------------------------------------------------
       function renderBrowserConsoleLogs() {
         const errCount = state.logs.filter(l => l.level === 'error').length;
@@ -3282,8 +3409,6 @@ console.info("Finished batch. Peak =", highest);`
         const htmlDoc = state.files.find(f => f.id === state.activeHtmlId && f.kind === 'html')
           || (active && active.kind === 'html' ? active : null);
 
-        // Runtime bridge injected into the visual viewport so console output, uncaught errors,
-        // unhandled rejections, HostWrap calls, and Pause/Resume timer/RAF freezing work live.
         const runtimeBridgeHead = `
 <script>
 (function () {
@@ -3331,7 +3456,6 @@ console.info("Finished batch. Peak =", highest);`
     });
   });
 
-  // Pause/Resume freeze controller for visual animations, intervals & timers
   window.__hostWrapPaused = false;
   var _origRAF = window.requestAnimationFrame.bind(window);
   var _pausedRAFs = [];
@@ -3359,10 +3483,13 @@ console.info("Finished batch. Peak =", highest);`
   };
 
   var _origSetInterval = window.setInterval.bind(window);
+  var _pausedIntervals = [];
   window.setInterval = function (fn, ms) {
     var args = Array.prototype.slice.call(arguments, 2);
     return _origSetInterval(function () {
-      if (!window.__hostWrapPaused && typeof fn === 'function') {
+      if (window.__hostWrapPaused) {
+        _pausedIntervals.push(function () { fn.apply(null, args); });
+      } else if (typeof fn === 'function') {
         fn.apply(null, args);
       }
     }, ms);
@@ -3379,6 +3506,10 @@ console.info("Finished batch. Peak =", highest);`
         var tms = _pausedTimeouts.splice(0, _pausedTimeouts.length);
         tms.forEach(function (fn) { fn(); });
       }
+      if (_pausedIntervals.length > 0) {
+        var ivs = _pausedIntervals.splice(0, _pausedIntervals.length);
+        ivs.forEach(function (fn) { fn(); });
+      }
     }
   };
 })();
@@ -3387,7 +3518,6 @@ console.info("Finished batch. Peak =", highest);`
         if (htmlDoc && htmlDoc.rawHtml) {
           let docStr = htmlDoc.rawHtml;
 
-          // Inline any loaded local <link rel="stylesheet" href="..."> files
           docStr = docStr.replace(/<link\b([^>]*)\bhref\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))([^>]*)>/gi,
             function (fullTag, pre, h1, h2, h3) {
               if (!/stylesheet/i.test(fullTag)) return fullTag;
@@ -3400,7 +3530,6 @@ console.info("Finished batch. Peak =", highest);`
             }
           );
 
-          // Inline any loaded local <script src="..."> files
           docStr = docStr.replace(/<script\b([^>]*)\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))([^>]*)><\/script\s*>/gi,
             function (fullTag, preAttrs, s1, s2, s3) {
               const srcVal = (s1 || s2 || s3 || '').trim();
@@ -3421,7 +3550,6 @@ console.info("Finished batch. Peak =", highest);`
           return `${runtimeBridgeHead}\n${docStr}`;
         }
 
-        // Standalone JS file: render inside an interactive visual canvas & DOM stage
         const jsCode = active ? (active.code || '') : '';
         return `<!DOCTYPE html>
 <html>
@@ -3462,8 +3590,14 @@ ${jsCode}
 
       window.__hostWrapBrowserRelay = function (level, args, meta = {}) {
         const active = getActiveFile();
+        const attr = resolveErrorAttribution(
+          new Error(args.map(a => serializeValue(a, 0)).join(' ')),
+          active,
+          meta.line || null,
+          0
+        );
         appendConsoleLog(level, args, {
-          line: meta.line || null,
+          line: attr.displayLine,
           stack: meta.stack || null,
           fileId: active ? active.id : null
         });
@@ -3501,18 +3635,29 @@ ${jsCode}
       }
 
       function exitVisualBrowserMode(returnToCodeWalkthrough = true) {
+        const wasPaused = state.browserMode.paused;
         state.browserMode.active = false;
         state.browserMode.consoleOpen = false;
         state.browserMode.paused = false;
         dom.browserConsoleSheet.classList.remove('open', 'keyboard-expanded');
         dom.browserModeShell.classList.add('hidden');
         dom.visualBrowserFrame.srcdoc = '';
+
+        const active = getActiveFile();
+        const resolved = resolveInnerPauseTarget(active, {
+          candidateLine: state.pausedLine || state.errorLine || state.lastInnerLine
+        });
+
+        if (wasPaused || state.execStatus === 'PAUSED') {
+          state.execStatus = 'PAUSED';
+          state.pausedLine = resolved.line;
+          state.pauseReason = `Paused in browser view (L${toDisplayLine(active, resolved.line)})`;
+          updateDebuggerControls();
+        }
+
         if (returnToCodeWalkthrough) {
-          if (window.innerWidth >= 820) {
-            switchView('split');
-          } else {
-            switchView('code');
-          }
+          switchView(window.innerWidth >= 820 ? 'split' : 'code');
+          gotoPausedLine({ revealCodePane: true, focusCaret: false });
         }
       }
 
@@ -3525,7 +3670,27 @@ ${jsCode}
             win.__setBrowserPaused(state.browserMode.paused);
           }
         } catch (_) {}
-        appendConsoleLog('sys', [state.browserMode.paused ? 'Visual runtime paused.' : 'Visual runtime resumed.']);
+
+        const active = getActiveFile();
+        const resolved = resolveInnerPauseTarget(active, {
+          candidateLine: state.pausedLine || state.lastInnerLine
+        });
+        state.pausedLine = resolved.line;
+        state.lastInnerLine = resolved.line;
+
+        if (state.browserMode.paused) {
+          state.execStatus = 'PAUSED';
+          state.pauseReason = `Paused at inner L${toDisplayLine(active, resolved.line)}`;
+          updateDebuggerControls();
+          appendConsoleLog('sys', [`Visual runtime paused at L${toDisplayLine(active, resolved.line)}.`]);
+        } else {
+          if (state.execStatus === 'PAUSED' && !state.resumeResolver) {
+            state.execStatus = 'RUNNING';
+            state.pausedLine = null;
+            updateDebuggerControls();
+          }
+          appendConsoleLog('sys', ['Visual runtime resumed.']);
+        }
       }
 
       function evaluateInVisualBrowser(rawExpr) {
@@ -3543,12 +3708,16 @@ ${jsCode}
           }
           appendConsoleLog('repl-out', [result]);
         } catch (err) {
-          appendConsoleLog('error', [`Eval Error: ${err.message}`]);
+          const active = getActiveFile();
+          const attr = resolveErrorAttribution(err, active, null, 0);
+          appendConsoleLog('error', [
+            attr.origin === 'hostwrap' ? `[HostWrap Eval Error] ${err.message}` : `Eval Error: ${err.message}`
+          ], { line: attr.displayLine });
         }
       }
 
       // -----------------------------------------------------------------------
-      // J. SCOPE-AWARE CONSOLE REPL
+      // SCOPE-AWARE CONSOLE REPL
       // -----------------------------------------------------------------------
       function evaluateRepl(rawExpr) {
         const expr = rawExpr.trim();
@@ -3577,13 +3746,17 @@ ${jsCode}
               : (0, eval)(expr);
             appendConsoleLog('repl-out', [stmtRes]);
           } catch (finalErr) {
-            appendConsoleLog('error', [`REPL Error: ${finalErr.message}`]);
+            const active = getActiveFile();
+            const attr = resolveErrorAttribution(finalErr, active, null, 0);
+            appendConsoleLog('error', [
+              attr.origin === 'hostwrap' ? `[HostWrap REPL Error] ${finalErr.message}` : `REPL Error: ${finalErr.message}`
+            ], { line: attr.displayLine });
           }
         }
       }
 
       // -----------------------------------------------------------------------
-      // K. UI RENDERING: PROJECT FILES, SCOPES, BREAKPOINTS & CONTROLS
+      // UI RENDERING: PROJECT FILES, SCOPES, BREAKPOINTS & CONTROLS
       // -----------------------------------------------------------------------
       function renderProjectFiles() {
         const executableCount = state.files.filter(f => f.kind === 'js' || f.kind === 'html-script').length;
@@ -3691,6 +3864,7 @@ ${jsCode}
 
       function renderDrawerScopes() {
         const file = getActiveFile();
+        const lineCount = getLoadedCodeLineCount(file);
         const stack = state.callStack;
         dom.stackCountLabel.textContent = stack.length;
 
@@ -3698,11 +3872,13 @@ ${jsCode}
           dom.drawerSubtitle.textContent = `Frame: <idle> • ${window.HostWrap.meta.source}`;
           dom.accCallStack.innerHTML = `<div style="color:var(--text-muted);">Not paused. Set a breakpoint or tap Step.</div>`;
         } else {
-          const top = stack[stack.length - 1];
-          const disp = toDisplayLine(file, top.line);
+          const resolved = resolveInnerPauseTarget(file, { candidateLine: state.pausedLine || state.lastInnerLine });
+          const top = resolved.frame || stack[stack.length - 1];
+          const disp = toDisplayLine(file, resolved.line);
           dom.drawerSubtitle.textContent = `${top.fnName}() @ L${disp}`;
           dom.accCallStack.innerHTML = stack.slice().reverse().map((frame, i) => {
-            const fDisp = toDisplayLine(file, frame.line);
+            const fLocal = clampInnerLine(frame.line, lineCount, 0, 0) ?? resolved.line;
+            const fDisp = toDisplayLine(file, fLocal);
             return `
               <button type="button" class="file-item-btn ${i === 0 ? 'selected' : ''}" onclick="window.__jumpToLine('${file ? file.id : ''}', ${fDisp})">
                 <span class="font-mono" style="font-weight:700;">${escapeHtml(frame.fnName)}()</span>
@@ -3807,7 +3983,7 @@ ${jsCode}
         if (st === 'PAUSED' && state.pausedLine) {
           const disp = toDisplayLine(file, state.pausedLine);
           dom.pausedBanner.classList.remove('hidden');
-          dom.pausedBannerText.textContent = state.pauseReason;
+          dom.pausedBannerText.textContent = state.pauseReason || `Paused at line ${disp}`;
           dom.linePill.textContent = `L${disp}`;
           dom.linePill.classList.remove('hidden');
           dom.replPrompt.textContent = `[L${disp}] >`;
@@ -3844,7 +4020,7 @@ ${jsCode}
       }
 
       function copyLocalhostSnippet() {
-        const snippet = `<script src="./hostwrap.js"><\/script>\n<script>\n  // HostWrap automatically intercepts errors & exposes HostWrap.inspect()\n  HostWrap.info("Localhost app booted");\n<\/script>`;
+        const snippet = `<script src="./hostwrap.js"><\/script>\n<script>\n  HostWrap.info("Localhost app booted");\n<\/script>`;
         const ta = document.createElement('textarea');
         ta.value = snippet;
         document.body.appendChild(ta);
@@ -3855,7 +4031,7 @@ ${jsCode}
       }
 
       // -----------------------------------------------------------------------
-      // L. VIEW SWITCHER & BURGER DRAWER CONTROLS
+      // VIEW SWITCHER & BURGER DRAWER CONTROLS
       // -----------------------------------------------------------------------
       function switchView(view) {
         state.activeView = view;
@@ -3872,6 +4048,9 @@ ${jsCode}
         } else if (view === 'code') {
           dom.paneCode.classList.remove('hidden');
           renderEditor();
+          if (state.execStatus === 'PAUSED') {
+            gotoPausedLine({ revealCodePane: false, focusCaret: false });
+          }
         } else if (view === 'files') {
           dom.paneFiles.classList.remove('hidden');
           renderProjectFiles();
@@ -3879,6 +4058,9 @@ ${jsCode}
           dom.paneConsole.classList.remove('hidden');
           dom.paneCode.classList.remove('hidden');
           renderEditor();
+          if (state.execStatus === 'PAUSED') {
+            gotoPausedLine({ revealCodePane: false, focusCaret: false });
+          }
         }
       }
 
@@ -3900,15 +4082,17 @@ ${jsCode}
       }
 
       // -----------------------------------------------------------------------
-      // M. EVENT WIRING
+      // EVENT WIRING
       // -----------------------------------------------------------------------
       dom.btnRun.addEventListener('click', () => resumeOrRun(false));
       dom.btnStep.addEventListener('click', () => resumeOrRun(true));
       dom.btnReset.addEventListener('click', () => resetRuntime(false));
       dom.btnViewBrowser.addEventListener('click', enterVisualBrowserMode);
       dom.btnCardViewBrowser.addEventListener('click', enterVisualBrowserMode);
+      dom.btnGotoPaused.addEventListener('click', () => {
+        gotoPausedLine({ revealCodePane: true, focusCaret: false });
+      });
 
-      // Visual Runtime Browser Mode Controls
       dom.btnHbRaiseConsole.addEventListener('click', () => setBrowserConsoleSheetOpen(true));
       dom.btnHbRefreshBrowser.addEventListener('click', () => {
         refreshVisualBrowser();
@@ -3929,7 +4113,6 @@ ${jsCode}
       dom.btnBrowserExpand.addEventListener('click', () => exitVisualBrowserMode(true));
       dom.btnBrowserClose.addEventListener('click', () => setBrowserConsoleSheetOpen(false));
 
-      // Upward-Expanding Texting Composer for Mobile Keyboard
       dom.browserEvalInput.addEventListener('focus', () => {
         dom.browserConsoleSheet.classList.add('keyboard-expanded');
         setTimeout(() => {
@@ -3984,7 +4167,6 @@ ${jsCode}
         });
       });
 
-      // Editor Input & Breakpoint Gutter
       dom.codeTextarea.addEventListener('input', e => {
         const file = getActiveFile();
         if (file) {
@@ -4015,15 +4197,18 @@ ${jsCode}
         const row = e.target.closest('.gutter-row');
         const file = getActiveFile();
         if (row && row.dataset.line && file && file.breakpoints) {
-          const lineNum = parseInt(row.dataset.line, 10);
-          if (file.breakpoints.has(lineNum)) file.breakpoints.delete(lineNum);
-          else file.breakpoints.add(lineNum);
-          renderEditor();
-          renderProjectFiles();
+          const lineCount = getLoadedCodeLineCount(file);
+          const rawLine = parseInt(row.dataset.line, 10);
+          const validLine = clampInnerLine(rawLine, lineCount, 0, 0);
+          if (validLine !== null) {
+            if (file.breakpoints.has(validLine)) file.breakpoints.delete(validLine);
+            else file.breakpoints.add(validLine);
+            renderEditor();
+            renderProjectFiles();
+          }
         }
       });
 
-      // Direct File & Folder Upload Triggers (No double-trigger label quirks)
       dom.btnTriggerLoadFiles.addEventListener('click', () => dom.inputLoadFiles.click());
       dom.btnTriggerLoadFolder.addEventListener('click', () => dom.inputLoadFolder.click());
       dom.btnQuickLoadHtml.addEventListener('click', () => dom.inputLoadFiles.click());
@@ -4117,7 +4302,7 @@ ${jsCode}
       });
 
       // -----------------------------------------------------------------------
-      // N. BOOTSTRAP
+      // BOOTSTRAP
       // -----------------------------------------------------------------------
       function initApp() {
         updateLibraryStatusIndicators();
@@ -4133,7 +4318,7 @@ ${jsCode}
 
         appendConsoleLog('sys', [
           `HostWrap v${window.HostWrap.meta.version} booted (${window.HostWrap.meta.source}).`,
-          'Tap "Browser" to launch the full-screen Visual Runtime with the two-hamburger overlay, or tap "Run" for line-by-line step debugging.'
+          'Line-bounds attribution, inner-stack pause fallback, and automatic pause/expand goto enabled.'
         ]);
       }
 
